@@ -1,8 +1,6 @@
-﻿# Play M02 Survival
+﻿# M03.1 | Smash and keep the factory running
 
-Open [project.godot](pinyata-game-project-godot/project.godot) in Godot 4.8 and press F5. The main scene is `res://scenes/main/Main.tscn`.
-
-To launch directly from PowerShell, run the following commands.
+Open [project.godot](pinyata-game-project-godot/project.godot) in Godot 4.8 Stable and press **F5**. The game opens on the left-to-right conveyor in `res://scenes/main/Main.tscn`. For direct launch on the tested Windows machine, use PowerShell.
 
 ```powershell
 Set-Location 'D:\Personal\Git\PinyataGameProject\pinyata-game-project-godot'
@@ -10,60 +8,59 @@ $godot = 'C:\Users\pdziubek\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-sta
 & $godot --path .
 ```
 
-Aim ahead of the animals on the left-to-right conveyor. The bat keeps its automatic beat. The contracting ring turns gold in the last 120 ms before contact. Click or tap once during gold. Cyan confirms the next strike is boosted. At starting power its centre deals up to 4.95 damage and its radius is 2.90 m. Release before trying to boost again.
+## Play
 
-Birds, donkeys and turtles award 10, 20 and 30 points. Smash the ribbon parcel marked **+** for 50 bonus points. Let the spiked drum marked **×** pass. Each escaping animal fills one mistake slot. Breaking a drum fills three. Escaping props cost nothing. At 12 mistakes the run ends. Choose **Play again** or press **R**.
+Move the mouse or touch and drag to aim the automatically swinging bat. **Left-click or tap on gold** for a stronger Smash. Mint confirms an armed swing. Violet marks a late opportunity. The window opens 120 ms before contact and closes 100 ms after contact. Release between attempts. A late tap can improve the same swing once, including during a short freeze on a kill.
+
+| Target | Candy earned on destruction | Candy stolen on escape |
+| --- | ---: | ---: |
+| Bird | 10 | 5 |
+| Donkey | 20 | 10 |
+| Turtle | 30 | 15 |
+| Ribbon parcel | 50 | 0 |
+
+Earnings add to score and XP and replenish the reserve. Escape losses reduce score and reserve independently down to zero. Earned XP and perks stay with you for the run. The loss label shows the amounts actually taken. At zero reserve the final summary appears. **Play again** or **R** starts fresh.
+
+A full starting meter holds 150 candy. Build to 300 (200%) to activate **Overdrive**. The beat accelerates, the factory lights pulse and music follows the bat. Animal points increase by 50%, attack frequency by 40% and radius by 35%. An extra stream adds 15% to the animal arrival rate. Earnings refill 22% of their value during Overdrive. The longer the burn continues, the faster it drains. Normal play resumes at 100%.
+
+## Choose a perk
+
+Each card shows its effect and rank. Click or tap once to choose. A group smash freezes once for 60 ms times the square root of kills, capped at 150 ms, then the group bursts together.
+
+The first upgrade costs 160 XP. Each new level costs more, up to 1,200 XP per level. Parcels retain their 4% bonus pick chance. Play and drain wait until all picks are made. Offers contain up to three distinct perks. Once all limits are reached XP continues without further interruptions.
+
+Each rank multiplies a perk's draw weight by 0.55. The first tag sets the draw group. All tags count against shared limits of 3 area, 5 damage, 2 speed and 3 candy ranks. Earthquake uses one area and one damage slot. Individual limits also apply.
+
+- **Queued choices** - Each new offer takes a fresh press. The heading shows remaining picks when several are pending.
+
+## Review a run
 
 | Control | Action |
 | --- | --- |
-| Review controls | Open labeled buttons for every review action. Tab moves focus and Enter activates a button. |
-| Space | Pause or resume simulation. Review controls stay available. |
-| R | Restart with Inspector defaults, fresh counters and a closed review panel. |
-| Up / Down | Increase / decrease belt speed by 0.25 m/s. |
-| Right / Left | Increase / decrease density by multiplying the mean spawn interval by 0.8 / 1.25. |
-| + / − | Increase / decrease power by 0.25. Equals and keypad plus/minus also work. |
-| F1 | Toggle health, expected damage, escape forecast and rolling load. |
-| H | Toggle impact radius. |
-| Move mouse / touch and drag | Aim on the belt. Swings are automatic. |
-| Left click / fresh touch | Boost the next strike during gold. Holding or dragging does not repeat the boost. |
+| Space or Pause / Resume | Freeze or resume play and sound. The picker controls its own pause. |
+| R | Restart, including from pause or a perk offer. |
+| Review | Show or hide review controls. |
+| F1 or Run stats | Show or hide belt diagnostics, forecast, timing and live tuning. Scroll to see the full panel on smaller screens. |
+| H | Show or hide the impact radius. |
+| Up / Down | Increase / decrease belt speed. |
+| Right / Left | Increase / decrease spawn density. |
+| + / - | Increase / decrease power. |
 
-## Tune the run
+**Read the location report from left to right.** Entry counts kills in the first 20% of the belt, Middle the next 60%, and Exit the last 20%. Mean is the average distance travelled at destruction, with 0% at spawn and 100% at escape. A dash means there were no animal kills. Parcels are excluded. The report shows the whole run, the first 30 s, 30 to 90 s and 90 s onward. These are active simulation seconds. Pauses, card choices and kill freezes do not advance them.
 
-Open the following resources under `res://resources/configuration/` in the Inspector.
+Compare the opening mean and escape count across runs with the same seed. A low mean and few escapes show that animals are being removed near entry. A rising mean and more escapes show pressure building. The middle zone spans three times as much belt as either end. The forecast estimates useful damage against current animals and omits future spawns, refills, taps and choices.
 
-| Resource | Settings |
+## Tuning
+
+Open these Inspector resources under `res://resources/configuration/`. Review controls affect the current run.
+
+| Resource | Parameters |
 | --- | --- |
-| `defaults.tres` | Belt dimensions and speed, base spawn spacing (0.72 s), swing interval (0.65/1.15 s), tracking, damage, radius, shake and species weights. |
-| `combat.tres` | Timing window, boosted damage (1.65×), radius (1.35×), obstacle HP, direct-hit radius and graze fraction. |
-| `survival.tres` | Points, mistake costs and limit, opening spacing multiplier, ramp duration and obstacle shares. Survival drives the obstacle chances in the assembled game. |
+| defaults.tres | Run seed (723), dimensions, speed, spacing, weights, beat, tracking, radius, power and shake. |
+| combat.tres | Early and late windows, timed damage and radius, parcel durability. |
+| survival.tres | Fixed theft per animal, reserve, drain, rewards, arrival schedule, Overdrive burn escalation and bonus animal rate, parcel share and extra-pick probability. |
+| progression.tres | XP curve and cap, eight perks, tag weights and limits, individual weights and limits, repeat factor and inheritance from player to bat to Smash. |
 
-Opening spacing averages 1.26 s, with at least 1.5 s to the first spawn. After 18 s it eases toward 0.72 s, reached at 90 s of simulation. Parcels begin entering the mix after 12 s and drums after 30 s. Manual density changes scale the ongoing schedule.
+The audio node in `scripts/audio/factory_audio.gd` uses linear music and effect gains of 0.32 and 0.58. The local export-template directory was empty. Use the Godot launch above for review.
 
-The Effects scene exposes the hold per kill (65 ms) and maximum group hold (260 ms). Poses pop sequentially while belt, bat, spawn and survival clocks wait. Every contact gives camera feedback, including misses. The projection camera stays steady. Manual pause also freezes presentation. Restart reloads the entire run.
-
-## Reading the balance overlay
-
-Load divides active animal HP by the useful damage forecast before those animals escape. A 1.00x reading means the forecast can cover all current animal HP. At 1.25x, it expects to cover 80%. Empty belts show 0.00x. F1 shows parcel and hazard HP separately. Prediction includes the current armed boost and assumes ordinary subsequent swings. It omits future spawns and may miss better aim choices.
-
-The rolling view shows average active HP and the ratio of summed HP to summed forecast damage over the last 30 seconds of play. Restart to clear history. The forecast caps damage at remaining HP, so a 1.00x reading cannot show how much spare time you have.
-
-## Reproduce the launch checks
-
-```powershell
-& $godot --version
-& $godot --headless --path . --quit-after 90
-& $godot --headless --path . --fixed-fps 60 --script scripts/integration/check_m02.gd
-& $godot --path . --fixed-fps 60 --script tests/qa/aspects.gd
-& $godot --headless --path . --fixed-fps 60 --script tests/combat/check_timed_strikes.gd
-& $godot --headless --path . --fixed-fps 60 --script tests/balance/check_rules.gd
-& $godot --headless --path . --fixed-fps 60 --script tests/capacity/check_capacity.gd
-& $godot --headless --path . --fixed-fps 60 --script scripts/effects/check_smash.gd
-```
-
-The M02 integration fixture passed 32 checks in both headless and windowed Godot 4.8. The controlled group scored 30, with pops on ticks 4, 8 and 12 at 60 Hz. A later mixed swing ended at 80 points and 12 mistakes. The phone-size Play again button restarted the run. An unattended run reached game over through natural escapes, with the bat and survival clocks within one physics tick. Restart during paused hit-stop cleared the hold, pointer and effects. The fixture injects Godot input events.
-
-The window test exercised the review drawer and aiming at 1152×720, 390×844 and 844×390. The closed Review button measured 131×44 pixels in each. The component checks passed 25 timed-strike cases, 17 survival/forecast cases, 194 capacity cases and the smash presentation fixture. Physical touchscreen usability and subjective timing still need playtesting.
-
-The local export templates directory was empty. For Windows review use the project launch above. The engine logged a Windows root certificate store read error on startup and continued to run offline.
-
-[QA report](pinyata-game-project-godot/docs/qa/M1-07.md) · [Specialist contracts](pinyata-game-project-godot/docs/foundation/contracts.md) · [Initial checkout and verification](pinyata-game-project-godot/docs/foundation/baseline.md)
+[Integrated checks, reproduction commands and limitations](pinyata-game-project-godot/docs/qa/m031/README.md)

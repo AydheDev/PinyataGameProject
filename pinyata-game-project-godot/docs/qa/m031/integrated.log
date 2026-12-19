@@ -1,0 +1,20 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.24 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5090 Laptop GPU
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+M03.1 integrated, driver WASAPI
+Six immediate restarts completed
+Exit { "id": 5, "kind": &"bird", "position": (-3.00137, 9.0), "amount": 5, "score_loss": 5, "quota_loss": 5.0 } label Bird
+-5 score  |  -5.0 candy
+Exit { "id": 6, "kind": &"donkey", "position": (0.003098, 9.0), "amount": 10, "score_loss": 10, "quota_loss": 10.0 } label Donkey
+-10 score  |  -10.0 candy
+Exit { "id": 7, "kind": &"turtle", "position": (2.99721, 9.0), "amount": 15, "score_loss": 15, "quota_loss": 15.0 } label Turtle
+-15 score  |  -15.0 candy
+Three exits: score 10 XP 40 reserve loss excluding drain 30.0
+Summary (390, 844) bounds [P: (70.0, 225.5), S: (250.0, 393.0)]
+Summary (844, 390) bounds [P: (317.0, 22.5), S: (210.0, 345.0)]
+Parcel score 160, three picks committed, ranks { &"reach": 2, &"batter": 1 }
+Overdrive projected end 4.043, extended 4.116; beat samples 188, kick playing true
+Placed birds, belt sections [1, 0, 1, 0, 1] phase means 11.1308415730794 / 50.0394524902933 / 88.9480723275079
+M03.1 Main checks 82 failures 0

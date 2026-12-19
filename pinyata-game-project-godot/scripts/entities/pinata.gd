@@ -18,8 +18,8 @@ func configure(number: int, species: StringName, settings: Resource, point: Vect
 	weak = kind == &"bird"
 	var base_hp: float
 	match kind:
-		&"positive", &"negative":
-			base_hp = combat.positive_hp if kind == &"positive" else combat.negative_hp
+		&"positive":
+			base_hp = combat.positive_hp
 			radius = 0.58
 		&"bird":
 			base_hp = settings.bird_hp
@@ -46,14 +46,18 @@ func advance(delta: float, speed: float) -> void:
 	_pose()
 
 func _pose() -> void:
-	$Visual.position.y = 0.07 * absf(sin(bounce_phase))
+	$Visual.position = Vector3.UP * (0.07 * absf(sin(bounce_phase)))
 	$Visual.rotation = Vector3(0.025 * cos(bounce_phase), heading + 0.12 * sin(bounce_phase), 0.04 * sin(bounce_phase))
 
 func point() -> Vector2:
 	return Vector2(position.x, position.z)
 
 func hit(applied: float) -> float:
-	remaining_hp = clampf(remaining_hp - Hit.useful_damage(remaining_hp, applied, weak), 0, max_hp)
+	return apply_remaining(remaining_hp - Hit.useful_damage(remaining_hp, applied, weak))
+
+# A late revision replaces the same strike's HP endpoint without a second hit.
+func apply_remaining(hp: float) -> float:
+	remaining_hp = clampf(hp, 0, remaining_hp)
 	var normalized := clampf(1.0 - remaining_hp / max_hp, 0, 1)
 	$Visual.set_damage(normalized, true)
 	return normalized

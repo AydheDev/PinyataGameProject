@@ -28,8 +28,11 @@ func batch(mesh: Mesh,count: int) -> void:
 	add_child(node)
 	batches.append(data)
 
-func start(counts: Vector2i,times: Vector2) -> void:
+func start(counts: Vector2i,times: Vector2, power := 1.0) -> void:
 	candy = rng.randi_range(clampi(counts.x,15,30),clampi(maxi(counts.x,counts.y),15,30))
+	var energy := clampf(power, 0.7, 2.0)
+	if energy > 1:
+		candy = mini(42, roundi(candy * energy))
 	var sweet := CylinderMesh.new()
 	sweet.radial_segments = 8
 	sweet.top_radius = 0.105
@@ -42,8 +45,8 @@ func start(counts: Vector2i,times: Vector2) -> void:
 	for data in batches:
 		for i in data.instance_count:
 			var heading := rng.randf_range(0,TAU)
-			var v := Vector3(cos(heading),0,sin(heading))*rng.randf_range(0.8,3.4)
-			v.y = rng.randf_range(2.3,5.0)
+			var v := Vector3(cos(heading),0,sin(heading))*rng.randf_range(0.8,3.4)*energy
+			v.y = rng.randf_range(2.3,5.0)*sqrt(energy)
 			positions.append(Vector3.UP*rng.randf_range(0.35,0.62))
 			velocity.append(v)
 			rotations.append(Vector3(heading,0,heading))

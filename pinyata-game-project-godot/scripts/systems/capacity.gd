@@ -82,20 +82,15 @@ static func _choose(active: Array[Target], motion: Dictionary, dt: float,
 	return best
 
 static func forecast(settings: Settings, bat: Dictionary, rows: Array,
-		trace := false, combat: Resource = DEFAULT_COMBAT) -> Dictionary:
+		trace := false, combat: Resource = DEFAULT_COMBAT, predict := Callable()) -> Dictionary:
 	var active: Array[Target] = []
 	var total := 0.0
 	var maximum := 0.0
-	var negative_hp := 0.0
 	var bonus_hp := 0.0
 	for row in rows:
-		match row.get("kind", &""):
-			&"negative":
-				negative_hp += row.remaining_hp
-				continue
-			&"positive":
-				bonus_hp += row.remaining_hp
-				continue
+		if row.get("kind", &"") == &"positive":
+			bonus_hp += row.remaining_hp
+			continue
 		total += row.remaining_hp
 		maximum += row.max_hp
 		if row.remaining_hp > 0:
@@ -107,8 +102,8 @@ static func forecast(settings: Settings, bat: Dictionary, rows: Array,
 	var checks := 0
 	var limited := false
 	var contacts: Array[Dictionary] = []
+	var at := Bat.contact_time(bat, 0)
 	while not active.is_empty():
-		var at := Bat.contact_time(bat, swings)
 		var drift := (1.0 - exp(-SIDE_DRAG * at)) / SIDE_DRAG
 		var kept := 0
 		for target in active:
@@ -127,16 +122,32 @@ static func forecast(settings: Settings, bat: Dictionary, rows: Array,
 			limited = true
 			break
 		var boosted: bool = swings == 0 and bat.get("armed", false)
-		var radius: float = bat.get("radius", settings.impact_radius * combat.boosted_radius) if boosted else settings.impact_radius
-		var multiplier: float = combat.boosted_damage if boosted else 1.0
+		var radius: float = bat.get("move_radius", settings.impact_radius)
+		var multiplier: float = bat.get("move_damage_multiplier", 1.0)
+		if boosted:
+			radius = bat.get("radius", radius * combat.boosted_radius)
+			multiplier *= combat.boosted_damage
+		if predict.is_valid():
+			var stats: Dictionary = predict.call(at, false)
+			radius *= stats.radius
+			multiplier *= stats.damage
 		motion = _choose(active, motion, at - previous, aims, settings, radius, multiplier, combat)
+		var hit := false
 		for target in active:
-			target.hp -= target.useful(settings, motion.position, radius, multiplier, combat)
+			var amount := target.useful(settings, motion.position, radius, multiplier, combat)
+			hit = hit or amount > 0
+			target.hp -= amount
 		if trace:
 			contacts.append({"time": at, "center": motion.position, "aim": motion.target,
-				"velocity": motion.velocity, "boosted": boosted, "radius": radius})
+				"velocity": motion.velocity, "boosted": boosted, "radius": radius,
+				"damage_multiplier": multiplier})
 		previous = at
 		swings += 1
+		if predict.is_valid():
+			var next: Dictionary = predict.call(at, hit)
+			at += next.interval_s
+		else:
+			at = Bat.contact_time(bat, swings)
 		checks += cost
 
 	var escaped := 0.0
@@ -149,8 +160,8 @@ static func forecast(settings: Settings, bat: Dictionary, rows: Array,
 	# Active HP divided by useful damage reachable before these targets exit.
 	var useful := total - escaped
 	var result := {"remaining_hp": total, "max_hp": maximum, "achievable": useful,
-		"load_ratio": load_ratio(total, useful), "negative_hp": negative_hp, "bonus_hp": bonus_hp,
-		"escaping": escaped, "fraction": fraction,
+		"load_ratio": load_ratio(total, useful), "negative_hp": 0.0, "bonus_hp": bonus_hp,
+		"escaping": escaped, "fraction": fraction, "spoiled_hp": 0.0,
 		"pressure": classify(fraction, settings.at_risk_fraction),
 		"swings": swings, "checks": checks, "limited": limited}
 	if trace:

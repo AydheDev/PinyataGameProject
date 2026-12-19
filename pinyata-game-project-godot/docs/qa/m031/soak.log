@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.24 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5090 Laptop GPU
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+M03.1 stability, audio driver WASAPI, seconds 300
+ms=2637 fps=1.0 nodes=147 objects=1935.0 swings=0 levels/bonuses=0 OD entries=0 thefts=0 retries=0
+End t=16.58 score=10 xp=50 kills=4 escapes=5
+ms=30000 fps=60.0 nodes=169 objects=2023.0 swings=44 levels/bonuses=1 OD entries=0 thefts=5 retries=1
+ms=60010 fps=60.0 nodes=169 objects=2031.0 swings=102 levels/bonuses=5 OD entries=1 thefts=5 retries=1
+ms=90010 fps=60.0 nodes=209 objects=2081.0 swings=163 levels/bonuses=8 OD entries=3 thefts=5 retries=1
+ms=120007 fps=60.0 nodes=159 objects=2018.0 swings=225 levels/bonuses=11 OD entries=6 thefts=5 retries=1
+ms=150006 fps=60.0 nodes=175 objects=2049.0 swings=286 levels/bonuses=14 OD entries=9 thefts=5 retries=1
+ms=180000 fps=60.0 nodes=288 objects=2177.0 swings=346 levels/bonuses=16 OD entries=11 thefts=15 retries=1
+ms=210013 fps=60.0 nodes=171 objects=2058.0 swings=416 levels/bonuses=19 OD entries=15 thefts=22 retries=1
+ms=240010 fps=60.0 nodes=176 objects=2049.0 swings=492 levels/bonuses=22 OD entries=18 thefts=23 retries=1
+ms=270006 fps=60.0 nodes=197 objects=2093.0 swings=568 levels/bonuses=24 OD entries=21 thefts=26 retries=1
+ms=300004 fps=60.0 nodes=170 objects=2060.0 swings=647 levels/bonuses=27 OD entries=25 thefts=27 retries=1
+wall_ms=300005 swings=647 OD=25 perks=27 thefts=27 retries=1 peak nodes=354 peak live=9 peak bursts=9 kick playing=true theft playing=true errors=0

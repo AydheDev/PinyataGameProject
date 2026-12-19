@@ -15,7 +15,7 @@ var population := PopulationScene.instantiate()
 var bat := BatScene.instantiate()
 var effects := EffectsScene.instantiate()
 var survival := Survival.new()
-var _damage := Label.new()
+var review: CanvasLayer
 var _cached := {}
 var _until_sample := 0.0
 var _load_history: Array[Vector2] = []
@@ -24,29 +24,65 @@ var _useful_sum := 0.0
 
 func setup(owner_main: Node) -> void:
 	main = owner_main
+	review = main.get_node("Review")
+	population.spawn_seed = main.settings.run_seed
+	# Only Assembly drives the bat. Pausing Bat directly would settle an open late window.
+	bat.process_mode = Node.PROCESS_MODE_ALWAYS
 	for component in [environment, population, bat, effects]:
 		add_child(component)
 		component.setup(main)
+	# Factory restores its base projection first on every resize.
+	get_viewport().size_changed.connect(_fit_play_area)
+	_fit_play_area()
 	main.aim_requested.connect(_aim)
 	main.radius_changed.connect(bat.set_radius_visible)
 	survival.setup(population)
+	population.bind_combat(bat, survival)
 	effects.bind_environment(environment)
-	bat.strike_contact.connect(population.resolve_impact)
-	population.swing_resolved.connect(effects.present_swing)
-	var review = main.get_node("Review")
+	effects.theft_view = review.flow.show_theft
+	survival.candy_stolen.connect(effects.present_theft_event)
+	population.contact_feedback.connect(effects.present_swing)
+	population.upgrade_feedback.connect(effects.present_upgrade)
 	population.swing_resolved.connect(review.show_result)
-	survival.changed.connect(func(): review.show_survival(survival.hud()))
-	survival.ended.connect(_end_run)
-	review.show_survival(survival.hud())
+	population.belt_reward.connect(review.picker.notify_belt_reward)
+	review.picker.selected.connect(_choose)
 	main.tuning_changed.connect(_sample)
-
-	# Extend the Lead's F1 panel without taking over input or its text updates.
-	var debug: Label = main.get_node("Review").debug
-	debug.add_sibling(_damage)
-	_damage.name = "Damage"
-	_damage.visible = debug.visible
-	debug.visibility_changed.connect(func(): _damage.visible = debug.visible)
 	_sample()
+
+func _fit_play_area() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	if screen.x <= 0 or screen.y <= 0:
+		return
+	var area: Rect2 = review.play_area(screen)
+	var camera: Camera3D = environment.stable_camera()
+	var deck_height: float = main.settings.belt_width * absf(sin(camera.rotation.x)) + 1.6
+	var pixels_per_meter := minf(area.size.x / (main.settings.belt_length + 1.5), area.size.y / deck_height)
+	var size := maxf(camera.size, screen.y / pixels_per_meter)
+	var offset := (area.get_center() - screen * 0.5) * size / screen.y
+	var origin := camera.position - camera.basis.x * offset.x + camera.basis.y * offset.y
+	for view in [camera, environment.render]:
+		view.size = size
+		view.position = origin
+	review.picker.set_belt_rect(environment.projected_belt_rect())
+
+func _choose(id: StringName) -> void:
+	if not is_inside_tree() or not survival.waiting_for_choice() or not survival.choose(id):
+		return
+	review.sync_offer()
+	if not survival.waiting_for_choice():
+		get_tree().paused = false
+		_sample()
+
+func _check_run() -> bool:
+	if survival.game_over or survival.waiting_for_choice():
+		# The picker owns releases while visible. Clear any held strike pointer
+		# only after settlement, preserving the late window on manual pause.
+		bat.cancel_primary()
+		main.clear_pointers()
+		review.sync_offer()
+		get_tree().paused = true
+		return false
+	return true
 
 func _aim(pixel: Vector2) -> void:
 	if input_locked():
@@ -56,36 +92,35 @@ func _aim(pixel: Vector2) -> void:
 		bat.set_target(point)
 
 func input_locked() -> bool:
-	return get_tree().paused or survival.game_over or effects.is_holding()
+	return get_tree().paused or survival.game_over or survival.waiting_for_choice() or effects.is_holding()
 
 func forward_primary(event: InputEvent, blocked: bool) -> void:
-	if bat.forward_primary(event, blocked or input_locked()):
-		effects.update_cue(bat.snapshot())
-		_sample()
-
-func _end_run() -> void:
-	bat.cancel_primary()
-	effects.cue.hide()
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PAUSED and main != null:
-		_sample()
+	var unavailable := get_tree().paused or survival.game_over or survival.waiting_for_choice()
+	if bat.forward_primary(event, blocked or unavailable or (effects.is_holding() and not bat.late_open)):
+		if _check_run():
+			effects.update_cue(bat.snapshot())
+			_sample()
 
 func _physics_process(delta: float) -> void:
-	if effects.advance_feedback(delta) or survival.game_over:
+	if not _check_run():
+		return
+	if effects.advance_feedback(delta):
+		bat.advance_hold(delta)
+		_present_beat(delta)
+		_check_run()
+		return
+	population.advance_production(delta)
+	if not _check_run():
 		return
 	environment.advance(delta)
-	survival.advance(delta)
 	population.advance(delta)
-	if survival.game_over:
-		_sample()
+	if not _check_run():
 		return
 	var previous_swing: int = bat.swing_id
 	bat.advance(delta)
-	if survival.game_over:
-		_sample()
+	_present_beat(delta)
+	if not _check_run():
 		return
-	effects.update_cue(bat.snapshot())
 	_until_sample -= delta
 	if _until_sample <= 0.000001:
 		_until_sample += SAMPLE_SECONDS
@@ -93,8 +128,13 @@ func _physics_process(delta: float) -> void:
 	elif bat.swing_id != previous_swing:
 		_sample()
 
+func _present_beat(delta: float) -> void:
+	var beat: Dictionary = bat.snapshot()
+	effects.sync_beat(delta, beat, survival.overdrive)
+	effects.update_cue(beat)
+
 func _sample(record := false) -> void:
-	_cached = Capacity.forecast(main.settings, bat.snapshot(), population.snapshot(), false, bat.combat)
+	_cached = survival.forecast(bat.snapshot(), population.snapshot(), &"smash", false, bat.combat)
 	# Pausing and changing the tuning refresh the reading without adding time.
 	if record:
 		var sample := Vector2(_cached.remaining_hp, _cached.achievable)
@@ -109,10 +149,6 @@ func _sample(record := false) -> void:
 	_cached.window_s = _load_history.size() * SAMPLE_SECONDS
 	# Ratio of sums keeps empty and unreachable snapshots in the window.
 	_cached.mean_load = Capacity.load_ratio(_hp_sum, _useful_sum)
-	var multiplier: float = bat.combat.boosted_damage if bat.armed else 1.0
-	_damage.text = "Damage %.2f at centre" % (main.settings.damage_at(0.0) * multiplier)
-	if _cached.limited:
-		_damage.text += "   Forecast capped"
 
 func metrics() -> Dictionary:
 	return _cached.duplicate()

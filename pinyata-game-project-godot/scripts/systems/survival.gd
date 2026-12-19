@@ -1,16 +1,26 @@
 extends RefCounted
 
 const Rules = preload("res://scripts/systems/survival_settings.gd")
+const Progression = preload("res://scripts/systems/progression.gd")
+const Capacity = preload("res://scripts/systems/capacity.gd")
 const DEFAULTS = preload("res://resources/configuration/survival.tres")
 signal changed
 signal ended
+signal candy_stolen(event: Dictionary)
+
+const BeltStats = preload("res://scripts/systems/belt_stats.gd")
 
 var rules: Rules
+var progression: Progression
 var elapsed_s := 0.0
 var score := 0
-var mistakes := 0
+var overdrive_s := 0.0
+var _stats_by_belt := BeltStats.new()
+var _credited := {}
+var _credit_swing := -1
+var reserve := 0.0
+var overdrive := false
 var animal_escapes := 0
-var negative_breaks := 0
 var bonus_breaks := 0
 var game_over := false
 var _population: Node
@@ -18,28 +28,64 @@ var _last_swing := -1
 var _factor := 1.0
 var _base_interval := 0.0
 var _applied_interval := 0.0
+var _base_beat := 0.0
 var _paced := true
+var _final := {}
+var _rng := RandomNumberGenerator.new()
 
-# Scene reload supplies a fresh population and survival state.
-func setup(population: Node, tuning: Rules = DEFAULTS, paced := true) -> void:
+func setup(population: Node, tuning: Rules = DEFAULTS, paced := true, seed_value := 0) -> void:
 	assert(_population == null, "Create a fresh survival state on restart")
 	_population = population
 	rules = tuning.duplicate()
 	_paced = paced
+	if seed_value == 0:
+		seed_value = population.spawn_seed
+	if seed_value == 0:
+		_rng.randomize()
+		seed_value = _rng.seed
+	_rng.seed = seed_value
+	progression = Progression.new(rules.progression, seed_value ^ 0x517A)
+	reserve = rules.capacity * rules.start_fraction
+	_base_beat = population.main.settings.swing_interval
 	_base_interval = population.main.settings.spawn_interval
 	_applied_interval = _base_interval
 	if _paced:
 		_set_pace()
 		population.spawn_delay = maxf(rules.first_arrival_delay_s, population.spawn_delay * _factor)
 	population.swing_resolved.connect(_swing)
-	population.target_escaped.connect(_escape)
+	population.contact_feedback.connect(_on_contact)
+	population.exits_resolved.connect(_exits)
 
 func advance(delta: float) -> void:
-	if game_over:
+	if game_over or waiting_for_choice() or delta <= 0:
 		return
-	elapsed_s += delta
+	var was_active := overdrive
+	if overdrive:
+		var cost := rules.burn_cost(elapsed_s, overdrive_s, delta)
+		if cost >= reserve - rules.capacity - 1e-9:
+			var burn_time := minf(delta, rules.time_to_normal(elapsed_s, reserve - rules.capacity, overdrive_s))
+			elapsed_s += burn_time
+			delta -= burn_time
+			reserve = rules.capacity
+			_exit_overdrive()
+		else:
+			reserve -= cost
+			elapsed_s += delta
+			overdrive_s += delta
+			delta = 0.0
+	if delta > 0:
+		var cost := rules.cost(elapsed_s, delta)
+		if cost >= reserve - 1e-9:
+			elapsed_s += rules.time_to_empty(elapsed_s, reserve)
+			reserve = 0.0
+			_finish()
+			return
+		reserve -= cost
+		elapsed_s += delta
 	if _paced:
 		_set_pace()
+	if was_active != overdrive:
+		changed.emit()
 
 func _set_pace() -> void:
 	var settings = _population.main.settings
@@ -51,42 +97,196 @@ func _set_pace() -> void:
 	var combat = _population.combat
 	combat.positive_start = rules.bonus_share * rules.ramp(elapsed_s, rules.bonus_onset_s)
 	combat.positive_end = combat.positive_start
-	combat.negative_start = rules.negative_share * rules.ramp(elapsed_s, rules.negative_onset_s)
-	combat.negative_end = combat.negative_start
+
+func _exit_overdrive() -> void:
+	overdrive = false
+	overdrive_s = 0.0
+	_sync_beat()
+
+func _sync_beat() -> void:
+	_population.main.settings.swing_interval = effective_stats(&"bat").interval_s
+
+func _stats(mode: StringName, counters: Dictionary, active: bool, id: StringName = &"") -> Dictionary:
+	var values := progression.stats(mode, counters, id)
+	if values.is_empty():
+		return {}
+	if active:
+		values.radius *= rules.radius_multiplier
+		values.speed *= rules.speed_multiplier
+		values.effect *= rules.effect_multiplier
+		values.points *= rules.animal_multiplier
+	values.interval_s = _base_beat / values.speed
+	values.overdrive = active
+	return values
+
+func effective_stats(mode: StringName = &"smash") -> Dictionary:
+	return _stats(mode, progression.hits, overdrive)
+
+func preview(id: StringName, mode: StringName = &"smash") -> Dictionary:
+	return _stats(mode, progression.hits, overdrive, id)
+
+func strike_profile(mode: StringName, base_profile: Dictionary) -> Dictionary:
+	var result := base_profile.duplicate(true)
+	var stats := effective_stats(mode)
+	result.mode = &"smash"
+	result.contact_s = elapsed_s
+	result.point_multiplier = stats.points
+	result.radius = base_profile.get("radius", _population.main.settings.impact_radius) * stats.radius
+	result.damage_multiplier = base_profile.get("damage_multiplier", 1.0) * stats.damage
+	result.effect_scale = stats.effect
+	result.overdrive = stats.overdrive
+	result.triggers = stats.triggers
+	return result
+
+# A normal kill is already visible and removed at contact. Credit it immediately
+# so an unrelated escape during the late window sees the correct balances.
+# Only the additional kills of a late upgrade can earn a second delta.
+func _on_contact(result: Dictionary) -> void:
+	if game_over or result.swing_id <= _last_swing or _population.pending.is_empty():
+		return
+	_credit(result)
+	changed.emit()
+
+func _credit(result: Dictionary) -> void:
+	if result.swing_id != _credit_swing:
+		_credit_swing = result.swing_id
+		_credited.clear()
+	var multiplier: float = result.get("point_multiplier", effective_stats().points)
+	var points := 0
+	var rewards := 0
+	for kill in result.kills:
+		if _credited.has(kill.id):
+			continue
+		_credited[kill.id] = true
+		match kill.kind:
+			&"positive":
+				bonus_breaks += 1
+				points += rules.bonus_points
+				if _rng.randf() < rules.belt_reward_chance:
+					rewards += 1
+			&"bird", &"donkey", &"turtle":
+				_stats_by_belt.kill(kill.position, _population.main.settings.belt_length,
+					result.get("contact_s", elapsed_s))
+				var base: int = rules.get(String(kill.kind) + "_points")
+				points += roundi(base * multiplier)
+	if points == 0 and rewards == 0:
+		return
+	score += points
+	progression.earn(points, rewards)
+	var refill := points * (rules.refill_fraction if result.get("overdrive", overdrive) else 1.0)
+	reserve = minf(2.0 * rules.capacity, reserve + refill)
+	if not overdrive and reserve >= 2.0 * rules.capacity:
+		overdrive = true
+		overdrive_s = 0.0
+		_sync_beat()
 
 func _swing(result: Dictionary) -> void:
 	if game_over or result.swing_id <= _last_swing:
 		return
 	_last_swing = result.swing_id
-	for kill in result.kills:
-		match kill.kind:
-			&"bird": score += rules.bird_points
-			&"donkey": score += rules.donkey_points
-			&"turtle": score += rules.turtle_points
-			&"positive":
-				score += rules.bonus_points
-				bonus_breaks += 1
-			&"negative":
-				mistakes += rules.negative_break_weight
-				negative_breaks += 1
-	if not result.kills.is_empty():
-		_commit()
-
-func _escape(_id: int, kind: StringName, _remaining_hp: float) -> void:
-	if game_over or kind not in [&"bird", &"donkey", &"turtle"]:
-		return
-	animal_escapes += 1
-	mistakes += rules.animal_escape_weight
-	_commit()
-
-func _commit() -> void:
-	game_over = mistakes >= rules.mistake_limit
-	mistakes = mini(mistakes, rules.mistake_limit)
+	_credit(result)
+	if result.animal_hit:
+		progression.record_hit(&"smash", progression.hits)
 	changed.emit()
+
+# Population removes each exiting target once, then delivers the whole physics
+# tick in ID order so even a depleted meter includes every simultaneous exit.
+func _exits(rows: Array) -> void:
 	if game_over:
-		ended.emit()
+		return
+	var events := []
+	for row in rows:
+		if row.kind not in [&"bird", &"donkey", &"turtle"]:
+			continue
+		var amount: int = rules.get(String(row.kind) + "_theft")
+		var score_loss := mini(amount, score)
+		var quota_loss := minf(amount, reserve)
+		score -= score_loss
+		reserve -= quota_loss
+		animal_escapes += 1
+		_stats_by_belt.escape(elapsed_s)
+		events.append({"id": row.id, "kind": row.kind, "position": row.position,
+			"amount": amount, "score_loss": score_loss, "quota_loss": quota_loss})
+	if events.is_empty():
+		return
+	if overdrive and reserve <= rules.capacity:
+		_exit_overdrive()
+	for event in events:
+		candy_stolen.emit(event)
+	if reserve <= 0:
+		_finish()
+	else:
+		changed.emit()
+
+func belt_stats() -> Dictionary:
+	return _stats_by_belt.snapshot()
+
+func waiting_for_choice() -> bool:
+	return progression.pending > 0 and _population.pending.is_empty()
+
+func choose(id: StringName) -> bool:
+	if game_over or not waiting_for_choice() or not progression.choose(id):
+		return false
+	_sync_beat()
+	changed.emit()
+	return true
 
 func hud() -> Dictionary:
-	return {"score": score, "mistakes": mistakes, "mistake_limit": rules.mistake_limit,
-		"animal_escapes": animal_escapes, "negative_breaks": negative_breaks,
-		"bonus_breaks": bonus_breaks, "elapsed_s": elapsed_s, "game_over": game_over}
+	if game_over:
+		return summary()
+	return {"score": score, "xp": progression.xp, "reserve": reserve, "capacity": rules.capacity,
+		"fraction": reserve / rules.capacity, "overdrive": overdrive,
+		"overdrive_s": overdrive_s, "animal_rate_multiplier": 1.0 + (rules.arrival_boost() if overdrive else 0.0),
+		"drain_per_s": rules.burn(elapsed_s, overdrive_s) if overdrive else rules.drain(elapsed_s),
+		"level": progression.level, "level_floor": progression.level_floor,
+		"next_level_xp": progression.next_level_xp, "pending": progression.pending,
+		"choices": progression.choices.duplicate(true), "ranks": progression.ranks.duplicate(),
+		"hits": progression.hits.duplicate(), "elapsed_s": elapsed_s, "game_over": false,
+		"animal_escapes": animal_escapes, "animal_kills": _stats_by_belt.total.kills,
+		"bonus_breaks": bonus_breaks}
+
+func summary() -> Dictionary:
+	return _final.duplicate(true)
+
+func _finish() -> void:
+	# Finalize already-applied hits before the terminal snapshot. Their kills
+	# have already paid at contact and remain protected by _credited.
+	if _population.bat != null:
+		_population.bat.cancel_primary()
+	_final = hud()
+	_final.game_over = true
+	_final.belt_stats = belt_stats()
+	_final.pending = 0
+	_final.choices = []
+	game_over = true
+	progression = Progression.new(rules.progression, 0)
+	_credited.clear()
+	score = 0
+	overdrive_s = 0.0
+	overdrive = false
+	_population.main.settings.swing_interval = _base_beat
+	elapsed_s = 0.0
+	animal_escapes = 0
+	bonus_breaks = 0
+	changed.emit()
+	ended.emit()
+
+func forecast(bat: Dictionary, rows: Array, mode: StringName = &"smash", trace := false,
+		combat: Resource = Capacity.DEFAULT_COMBAT) -> Dictionary:
+	var counters := progression.hits.duplicate()
+	if _population.pending.get("animal_hit", false):
+		progression.record_hit(&"smash", counters)
+	var seconds_left := rules.time_to_normal(elapsed_s, reserve - rules.capacity, overdrive_s) if overdrive else 0.0
+	var motion := bat.duplicate()
+	var base_interval: float = _stats(mode, counters, false).interval_s
+	# Bat retains elapsed seconds when Overdrive expires during a wind-up.
+	if overdrive and motion.next_impact_s >= seconds_left:
+		motion.next_impact_s += base_interval - motion.interval_s
+	var predict := func(at: float, hit: bool) -> Dictionary:
+		if hit:
+			progression.record_hit(mode, counters)
+		var values := _stats(mode, counters, at < seconds_left)
+		if at + values.interval_s >= seconds_left:
+			values.interval_s = base_interval
+		return values
+	return Capacity.forecast(_population.main.settings, motion, rows, trace, combat, predict)

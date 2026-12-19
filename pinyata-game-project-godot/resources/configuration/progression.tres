@@ -1,0 +1,109 @@
+[gd_resource type="Resource" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/progression_settings.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/systems/perk.gd" id="2"]
+
+[sub_resource type="Resource" id="batter"]
+script = ExtResource("2")
+id = &"batter"
+tags = PackedStringArray("damage")
+title = "Heavy Hitter"
+description = "Add 25% base damage to Smash."
+scope = "bat"
+limit = 3
+every = 0
+add = {"damage":0.25}
+multiply = {}
+
+[sub_resource type="Resource" id="reach"]
+script = ExtResource("2")
+id = &"reach"
+tags = PackedStringArray("area")
+title = "Long Barrel"
+description = "Add 12% base radius to Smash."
+scope = "bat"
+limit = 3
+every = 0
+add = {"radius":0.12}
+multiply = {}
+
+[sub_resource type="Resource" id="yield"]
+script = ExtResource("2")
+id = &"yield"
+tags = PackedStringArray("candy")
+title = "Sweet Tooth"
+description = "Add 20% base candy per animal."
+scope = "player"
+limit = 3
+every = 0
+add = {"points":0.2}
+multiply = {}
+
+[sub_resource type="Resource" id="rhythm"]
+script = ExtResource("2")
+id = &"rhythm"
+tags = PackedStringArray("speed")
+title = "Quick Hands"
+description = "Swing 15% faster per rank."
+scope = "bat"
+limit = 2
+every = 0
+add = {"speed":0.15}
+multiply = {}
+
+[sub_resource type="Resource" id="smash_core"]
+script = ExtResource("2")
+id = &"smash_core"
+tags = PackedStringArray("damage")
+weight = 0.45
+title = "Anvil"
+description = "Double Smash damage."
+scope = "smash"
+limit = 1
+every = 0
+add = {}
+multiply = {"damage":2}
+
+[sub_resource type="Resource" id="jackpot"]
+script = ExtResource("2")
+id = &"jackpot"
+tags = PackedStringArray("candy")
+weight = 0.45
+title = "Jackpot"
+description = "Every fifth animal contact pays triple candy."
+scope = "player"
+limit = 1
+every = 5
+add = {}
+multiply = {"points":3}
+
+[sub_resource type="Resource" id="quake"]
+script = ExtResource("2")
+id = &"quake"
+tags = PackedStringArray("area", "damage")
+weight = 0.45
+title = "Earthquake"
+description = "Every third Smash hit deals triple damage over twice the radius."
+scope = "smash"
+limit = 1
+every = 3
+add = {}
+multiply = {"damage":3,"radius":2,"effect":1.6}
+
+[sub_resource type="Resource" id="frenzy"]
+script = ExtResource("2")
+id = &"frenzy"
+tags = PackedStringArray("damage")
+weight = 0.45
+title = "Drum Roll"
+description = "Every fourth animal contact deals four times the damage."
+scope = "bat"
+limit = 1
+every = 4
+add = {}
+multiply = {"damage":4,"effect":1.8}
+
+[resource]
+script = ExtResource("1")
+parents = {"bat": "player", "smash": "bat"}
+perks = [SubResource("batter"), SubResource("reach"), SubResource("yield"), SubResource("rhythm"), SubResource("smash_core"), SubResource("jackpot"), SubResource("quake"), SubResource("frenzy")]

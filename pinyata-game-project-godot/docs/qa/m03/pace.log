@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+trial=0 opening=1.044 marks time/interval/drain/arrivals/score/level/prop shares=[[10, 1.03620833333333, 10.04, 8, 40, 1, [0.00050636574074, 0.0]], [20, 0.96258854166667, 11.36, 19, 80, 2, [0.015625, 0.00040509259259]]]
+end=22.449114901933 over=true score=80 spawn=21 peak=9 choices=1 settlement={ "hits": 16, "duplicate": false, "prior": 39, "holds": 28 } nodes=329
+trial=1 opening=1.044 marks time/interval/drain/arrivals/score/level/prop shares=[[10, 1.03620833333333, 10.04, 8, 40, 1, [0.00050636574074, 0.0]], [20, 0.96258854166667, 11.36, 19, 80, 2, [0.015625, 0.00040509259259]]]
+end=22.449114901933 over=true score=80 spawn=21 peak=9 choices=1 settlement={ "hits": 16, "duplicate": false, "prior": 39, "holds": 28 } nodes=329
+trial=2 opening=1.044 marks time/interval/drain/arrivals/score/level/prop shares=[[10, 1.03620833333333, 10.04, 8, 40, 1, [0.00050636574074, 0.0]], [20, 0.96258854166667, 11.36, 19, 80, 2, [0.015625, 0.00040509259259]]]
+end=22.449114901933 over=true score=80 spawn=21 peak=9 choices=1 settlement={ "hits": 16, "duplicate": false, "prior": 39, "holds": 28 } nodes=329
+equivalent Smash outcomes=[[21, 80, 22.449114901933], [21, 80, 22.449114901933], [21, 80, 22.449114901933]] breaches=0

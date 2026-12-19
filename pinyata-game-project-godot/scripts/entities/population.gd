@@ -2,7 +2,23 @@
 
 const Pinata = preload("res://scripts/entities/pinata.gd")
 const Animal = preload("res://scenes/entities/Pinata.tscn")
-const Hit = preload("res://scripts/entities/hit.gd")
+const Strike = preload("res://scripts/entities/strike.gd")
+
+signal contact_feedback(result: Dictionary)
+signal upgrade_feedback(extra: Dictionary)
+signal exits_resolved(rows: Array)
+signal belt_reward(swing_id: int, choices: int)
+
+var bat: Node
+var survival
+var pending := {}
+var upgrade := {}
+var protected_ids := {}
+var _bonus_rng := RandomNumberGenerator.new()
+var _bonus_phase := 0.0
+var _offers_before := 0
+var _level_before := 0
+var counters := {"swings": 0, "contacts": 0, "hits": 0, "kills": 0}
 
 
 const Obstacle = preload("res://scenes/entities/Obstacle.tscn")
@@ -26,17 +42,22 @@ func setup(owner_main: Node) -> void:
 	combat = combat.duplicate()
 	if spawn_seed != 0:
 		rng.seed = spawn_seed
+	_bonus_rng.seed = rng.seed ^ 0x31B17
+	_bonus_phase = _bonus_rng.randf()
 	spawn_delay = _interval()
 
 func _species() -> StringName:
 	var obstacle: StringName = combat.obstacle_kind(rng.randf(), run_seconds)
 	if obstacle != &"":
 		return obstacle
+	return _animal_kind(rng)
+
+func _animal_kind(source: RandomNumberGenerator) -> StringName:
 	var s = main.settings
 	var total: int = s.bird_weight + s.donkey_weight + s.turtle_weight
 	if total == 0:
 		return &"bird"
-	var roll := rng.randi_range(0, total - 1)
+	var roll := source.randi_range(0, total - 1)
 	if roll < s.bird_weight:
 		return &"bird"
 	return &"donkey" if roll < s.bird_weight + s.donkey_weight else &"turtle"
@@ -44,12 +65,14 @@ func _species() -> StringName:
 func _interval() -> float:
 	return main.settings.spawn_interval * rng.randf_range(0.35, 1.65)
 
-func spawn_at(kind: StringName, point: Vector2) -> Pinata:
-	var scene := Obstacle if kind in [&"positive", &"negative"] else Animal
+func spawn_at(kind: StringName, point: Vector2, source: RandomNumberGenerator = rng) -> Pinata:
+	if kind not in [&"bird", &"donkey", &"turtle", &"positive"]:
+		return null
+	var scene := Obstacle if kind == &"positive" else Animal
 	var animal := scene.instantiate() as Pinata
 	add_child(animal)
-	animal.configure(next_id, kind, main.settings, point, rng.randf_range(-0.65, 0.65), combat)
-	animal.side_speed = rng.randf_range(-0.35, 0.35)
+	animal.configure(next_id, kind, main.settings, point, source.randf_range(-0.65, 0.65), combat)
+	animal.side_speed = source.randf_range(-0.35, 0.35)
 	_confine(animal)
 	next_id += 1
 	active.append(animal)
@@ -63,12 +86,15 @@ func _confine(animal: Pinata) -> void:
 		animal.side_speed *= -0.35
 
 func advance(delta: float) -> void:
+	if survival != null and (survival.game_over or survival.waiting_for_choice()):
+		return
+	var exits := []
 	run_seconds += delta
 	var exit_z: float = main.settings.belt_length * 0.5
 	for animal in active:
 		animal.advance(delta, main.settings.belt_speed)
 		_confine(animal)
-	_expire(exit_z)
+	_expire(exit_z, exits)
 	spawn_delay -= delta
 	while spawn_delay <= 0:
 		var kind := _species()
@@ -90,17 +116,36 @@ func advance(delta: float) -> void:
 		previous_x = x
 		can_cluster = not paired
 		spawn_delay += _interval()
+	_extra_animals(delta, exit_z)
 	_separate(delta)
-	_expire(exit_z)
+	_expire(exit_z, exits)
+	if not exits.is_empty():
+		exits.sort_custom(func(a, b): return a.id < b.id)
+		exits_resolved.emit(exits)
+		for row in exits:
+			target_escaped.emit(row.id, row.kind, row.remaining_hp)
+			main.escaped.emit(row.id, row.remaining_hp)
 
-func _expire(exit_z: float) -> void:
+# Independent phase and random stream keep baseline spawn times and parcels intact.
+func _extra_animals(delta: float, exit_z: float) -> void:
+	if survival == null or not survival.overdrive:
+		return
+	var width: float = main.settings.belt_width
+	var share: float = combat.parcel_share(run_seconds)
+	_bonus_phase += delta * survival.rules.arrival_boost() * (1.0 - share) / main.settings.spawn_interval
+	while _bonus_phase >= 1.0:
+		_bonus_phase -= 1.0
+		var x := _bonus_rng.randf_range(-width * 0.5, width * 0.5)
+		spawn_at(_animal_kind(_bonus_rng), Vector2(x, -exit_z), _bonus_rng)
+
+func _expire(exit_z: float, exits: Array) -> void:
 	for i in range(active.size()-1, -1, -1):
 		var animal := active[i]
-		if animal.position.z > exit_z:
+		if animal.position.z > exit_z and not protected_ids.has(animal.id):
 			active.remove_at(i)
+			exits.append({"id": animal.id, "kind": animal.kind, "remaining_hp": animal.remaining_hp,
+				"position": Vector2(animal.position.x, exit_z)})
 			animal.queue_free()
-			target_escaped.emit(animal.id, animal.kind, animal.remaining_hp)
-			main.escaped.emit(animal.id, animal.remaining_hp)
 
 func _separate(delta: float) -> void:
 	# Sweep by depth. Capped corrections dissipate overlap without storing energy.
@@ -124,55 +169,126 @@ func _separate(delta: float) -> void:
 			_confine(a)
 			_confine(b)
 
+# Call after survival.setup. The direct M02 resolver remains usable for fixtures.
+func bind_combat(player: Node, production) -> void:
+	bat = player
+	survival = production
+	bat.survival = survival
+	if not bat.strike_contact.is_connected(resolve_impact):
+		bat.strike_contact.connect(resolve_impact)
+	bat.late_tap.connect(_upgrade)
+	bat.window_closed.connect(_close)
+
+func advance_production(delta: float) -> void:
+	survival.advance(delta)
+
 func resolve_impact(swing_id: int, center: Vector2, profile := {}) -> void:
-	if swing_id <= last_swing:
+	if swing_id <= last_swing or (survival != null and survival.game_over):
 		return
+	if not pending.is_empty():
+		_close(last_swing)
 	last_swing = swing_id
-	var radius: float = profile.get("radius", main.settings.impact_radius)
-	var multiplier: float = profile.get("damage_multiplier", 1.0)
-	var result := {"swing_id": swing_id, "center": center, "radius": radius,
-		"boosted": profile.get("boosted", false), "press_lead_s": profile.get("press_lead_s", -1.0),
-		"max_damage": main.settings.damage_at(0.0) * multiplier, "useful_damage": 0.0, "excess": 0.0,
-		"kills": [], "obstacles": []}
-	var outcomes: Array[Dictionary] = []
-	for i in range(active.size()-1, -1, -1):
-		var animal := active[i]
-		var point := animal.point()
-		var distance := center.distance_to(point)
-		var applied := Hit.strike_damage(main.settings, combat, animal.kind, distance, radius, multiplier)
-		if applied <= 0:
+	var contact := profile.duplicate(true)
+	contact.merge({"mode": &"smash", "radius": main.settings.impact_radius, "damage_multiplier": 1.0,
+		"boosted": false, "late": false, "press_lead_s": -1.0,
+		"effect_scale": 1.0, "overdrive": false, "triggers": []})
+	contact.mode = &"smash"
+	contact.swing_id = swing_id
+	contact.center = center
+	if survival != null:
+		_offers_before = survival.progression.pending
+		_level_before = survival.progression.level
+		contact = survival.strike_profile(contact.mode, contact)
+	var result := Strike.evaluate(active, main.settings, combat, contact)
+	var can_upgrade: bool = bat != null and bat.late_open and not contact.boosted and bat.swing_id == swing_id
+	if can_upgrade:
+		var enhanced: Dictionary = bat.timed_profile(contact, 0.0)
+		pending = result
+		upgrade = Strike.evaluate(active, main.settings, combat, enhanced)
+		for row in upgrade.hits:
+			protected_ids[row.id] = true
+	_apply(result, {})
+	contact_feedback.emit(result.duplicate(true))
+	if not can_upgrade:
+		_settle(result)
+
+func _upgrade(id: int, age: float) -> void:
+	if pending.is_empty() or id != last_swing:
+		return
+	var previous := {}
+	for row in pending.hits:
+		previous[row.id] = row
+	var final := upgrade
+	final.press_lead_s = -age
+	var extra := final.duplicate(true)
+	extra.kills = []
+	extra.cleared = []
+	extra.hits = []
+	extra.obstacles = []
+	extra.useful_damage -= pending.useful_damage
+	extra.excess -= pending.excess
+	for row in final.hits:
+		var prior: Dictionary = previous.get(row.id, {})
+		if prior.get("destroyed", false):
 			continue
-		var before := animal.remaining_hp
-		var pose: Transform3D = animal.get_node("Visual").global_transform
-		var normalized := animal.hit(applied)
-		var useful := before - animal.remaining_hp
-		var excess := maxf(0, applied - before)
-		var row := {"id": animal.id, "kind": animal.kind, "position": point, "visual_transform": pose,
-			"before": before, "max_hp": animal.max_hp, "remaining_hp": animal.remaining_hp,
-			"applied": applied, "useful": useful, "excess": excess, "damage": normalized,
-			"distance": distance, "direct": distance <= Vector2(combat.direct_radius, 0).x,
-			"destroyed": animal.remaining_hp == 0}
-		result.useful_damage += useful
-		result.excess += excess
-		outcomes.append(row)
-		if animal.remaining_hp == 0:
-			active.remove_at(i)
+		var change: Dictionary = row.duplicate()
+		change.useful -= prior.get("useful", 0.0)
+		change.before = prior.get("remaining_hp", row.before)
+		change.applied -= prior.get("applied", 0.0)
+		change.excess -= prior.get("excess", 0.0)
+		extra.hits.append(change)
+		if row.kind == &"positive":
+			extra.obstacles.append(change)
+		if row.destroyed:
+			extra.kills.append(change)
+	_apply(final, previous)
+	upgrade_feedback.emit(extra)
+	_settle(final)
+
+func _close(id: int) -> void:
+	if not pending.is_empty() and id == last_swing:
+		_settle(pending)
+
+func _apply(result: Dictionary, previous: Dictionary) -> void:
+	var targets := {}
+	for animal in active:
+		targets[animal.id] = animal
+	for row in result.hits:
+		var animal: Pinata = targets.get(row.id)
+		if animal == null:
+			continue
+		var prior: Dictionary = previous.get(row.id, {})
+		if row.remaining_hp < animal.remaining_hp:
+			animal.apply_remaining(row.remaining_hp)
+		if row.destroyed:
+			active.erase(animal)
+			animal.hide()
 			animal.queue_free()
-		else:
-			animal.side_speed = clampf(animal.side_speed + 0.5 * (point - center).normalized().x, -1, 1)
-	# Commit every HP change and removal before any subscriber sees the swing.
-	outcomes.sort_custom(func(a, b): return a.id < b.id if a.distance == b.distance else a.distance < b.distance)
-	for row in outcomes:
+		elif prior.is_empty():
+			var offset: Vector2 = row.position - result.center
+			animal.side_speed = clampf(animal.side_speed + 0.5 * offset.normalized().x, -1, 1)
+
+func _settle(result: Dictionary) -> void:
+	pending = {}
+	upgrade = {}
+	protected_ids.clear()
+	counters.swings += 1
+	if result.animal_hit:
+		counters.contacts += 1
+	for row in result.hits:
+		if row.applied > 0:
+			counters.hits += 1
+			hit_resolved.emit(row.id, result.swing_id, row.before, row.applied, row.useful)
+			main.damaged.emit(row.id, row.damage)
 		if row.destroyed:
-			result.kills.append(row)
-		if row.kind in [&"positive", &"negative"]:
-			result.obstacles.append(row)
-	for row in outcomes:
-		hit_resolved.emit(row.id, swing_id, row.before, row.applied, row.useful)
-		main.damaged.emit(row.id, row.damage)
-		if row.destroyed:
+			counters.kills += 1
 			main.destroyed.emit(row.id, row.kind, row.position, row.excess)
+	result.counters = counters.duplicate()
 	swing_resolved.emit(result)
+	if survival != null:
+		var earned: int = survival.progression.pending - _offers_before - (survival.progression.level - _level_before)
+		if earned > 0:
+			belt_reward.emit(result.swing_id, earned)
 
 func snapshot() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []

@@ -7,14 +7,11 @@ static func applied_at(settings: Resource, distance_m: float) -> float:
 		return 0.0
 	return settings.damage_at(minf(distance_m, settings.impact_radius))
 
-static func strike_damage(settings: Resource, tuning: Resource, kind: StringName, distance_m: float, radius: float, multiplier: float) -> float:
+static func strike_damage(settings: Resource, _tuning: Resource, _kind: StringName, distance_m: float, radius: float, multiplier: float) -> float:
 	if distance_m > Vector2(radius, 0).x:
 		return 0.0
 	var fraction := clampf(distance_m / radius, 0, 1)
 	var damage: float = settings.damage_at(fraction * settings.impact_radius)
-	if kind == &"negative" and distance_m > Vector2(tuning.direct_radius, 0).x:
-		# The area bonus increases reach. A graze never inherits the power strike multiplier.
-		return damage * tuning.graze_fraction
 	return damage * multiplier
 
 static func useful_damage(before: float, applied: float, weak: bool) -> float:

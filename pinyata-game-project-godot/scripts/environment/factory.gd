@@ -16,6 +16,12 @@ var amplitude := 0.0
 @export_range(0, 0.1) var kill_m := 0.018
 var external_feedback := false
 var phase := 0.0
+var drive_mix := 0.0
+var factory_light: DirectionalLight3D
+var factory_sky: Environment
+var tile := ShaderMaterial.new()
+var agitators: Array[MeshInstance3D] = []
+var enamel: StandardMaterial3D
 
 func setup(main: Node) -> void:
 	settings = main.settings
@@ -27,7 +33,7 @@ func setup(main: Node) -> void:
 	surface.shader = preload("res://shaders/conveyor.gdshader")
 	box(Vector3(0,-0.25,0),Vector3(w,0.5,l),surface)
 	var cream := paint("ffdf9b")
-	var enamel := paint("e94e69")
+	enamel = paint("e94e69")
 	var navy := paint("30546c")
 	box(Vector3(0,-0.65,0),Vector3(w+0.64,0.65,l+0.15),navy)
 	for side in [-1,1]:
@@ -48,17 +54,18 @@ func setup(main: Node) -> void:
 		var vat := Vector3(side*(w/2+2.4),0.12,-l/2+1.8)
 		cylinder(vat,0.86,0.15,cream)
 		cylinder(vat+Vector3.UP*0.18,0.22,0.3,navy)
-		box(vat+Vector3.UP*0.34,Vector3(1.14,0.11,0.16),enamel)
-	var tile := ShaderMaterial.new()
+		agitators.append(box(vat+Vector3.UP*0.34,Vector3(1.14,0.11,0.16),enamel))
 	tile.shader = preload("res://shaders/tile.gdshader")
 	box(Vector3(0,-1.9,0),Vector3(500,0.3,500),tile)
 	var light := DirectionalLight3D.new()
+	factory_light = light
 	add_child(light)
 	light.rotation_degrees = Vector3(-58,-32,0)
 	light.light_color = Color("fff1de")
 	light.shadow_enabled = true
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
+	factory_sky = env
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("83cabb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -94,10 +101,10 @@ func cylinder(pos: Vector3,r: float,h: float,m: Material) -> MeshInstance3D:
 	mesh.height = h
 	return part(mesh,pos,m)
 
-func box(pos: Vector3,dims: Vector3,m: Material) -> void:
+func box(pos: Vector3,dims: Vector3,m: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = dims
-	part(mesh,pos,m)
+	return part(mesh,pos,m)
 
 func refit() -> void:
 	var size_px := get_viewport().get_visible_rect().size
@@ -147,3 +154,31 @@ func advance_shake(delta: float) -> void:
 	var offset := Vector2(sin(phase*95),sin(phase*126)).limit_length(1)*envelope()
 	render.h_offset = offset.x
 	render.v_offset = offset.y
+
+func present_beat(delta: float, beat_phase: float, active: bool) -> void:
+	drive_mix = move_toward(drive_mix, 1.0 if active else 0.0, maxf(0, delta) * 3.5)
+	var pulse := (1.0 + cos(beat_phase * TAU)) * 0.5
+	var glow := drive_mix * (0.68 + pulse * 0.32)
+	surface.set_shader_parameter("drive", glow)
+	tile.set_shader_parameter("drive", glow)
+	factory_light.light_energy = 1.0 + glow * 0.24
+	factory_light.light_color = Color("fff1de").lerp(Color("ffbaf1"), glow * 0.6)
+	factory_sky.background_color = Color("83cabb").lerp(Color("754fa5"), drive_mix)
+	enamel.albedo_color = Color("e94e69").lerp(Color("ff89e5"), glow)
+	for i in agitators.size():
+		# A periodic rock follows the beat without accumulating drift on pause.
+		agitators[i].rotation.y = sin(beat_phase * TAU + i * PI) * drive_mix * 0.8
+
+func reset_beat() -> void:
+	drive_mix = 0
+	present_beat(0, 0, false)
+
+func projected_belt_rect() -> Rect2:
+	var first := true
+	var bounds := Rect2()
+	for x in [usable_bounds.position.x, usable_bounds.end.x]:
+		for z in [usable_bounds.position.y, usable_bounds.end.y]:
+			var pixel := stable.unproject_position(Vector3(x, 0, z))
+			bounds = Rect2(pixel, Vector2.ZERO) if first else bounds.expand(pixel)
+			first = false
+	return bounds

@@ -1,29 +1,88 @@
 extends Resource
 
-@export_group("Points")
+@export_group("Candy")
 @export_range(0, 1000) var bird_points := 10
 @export_range(0, 1000) var donkey_points := 20
 @export_range(0, 1000) var turtle_points := 30
 @export_range(0, 1000) var bonus_points := 50
+@export_range(1, 10000) var capacity := 150.0
+@export_range(0.01, 1) var start_fraction := 1.0
+@export_range(0.1, 100) var initial_drain := 9.0
+@export_range(0.001, 1) var drain_growth := 0.09
+@export_range(0, 0.01, 0.0001) var drain_acceleration := 0.0014
+@export_range(0, 1) var belt_reward_chance := 0.04
+@export_range(0, 1000) var bird_theft := 5
+@export_range(0, 1000) var donkey_theft := 10
+@export_range(0, 1000) var turtle_theft := 15
+const spoil_radius := 0.0 # Interim legacy assembly reads this property.
+@export var progression: Resource = preload("res://resources/configuration/progression.tres")
 
-@export_group("Shared mistake meter")
-@export_range(1, 100) var mistake_limit := 12
-@export_range(0, 100) var animal_escape_weight := 1
-@export_range(0, 100) var negative_break_weight := 3
+@export_group("Overdrive")
+@export_range(1, 200) var overflow_burn := 42.0
+@export_range(0, 1) var burn_growth := 0.17
+@export_range(0.1, 120) var escalation_seconds := 15.0
+@export_range(0, 0.5) var extra_animal_rate := 0.15
+@export_range(0, 1) var refill_fraction := 0.22
+@export_range(1, 4) var speed_multiplier := 1.4
+@export_range(1, 4) var radius_multiplier := 1.35
+@export_range(1, 4) var effect_multiplier := 1.6
+@export_range(1, 5) var animal_multiplier := 1.5
 
 @export_group("Arrival schedule")
-@export_range(1, 4) var opening_interval_multiplier := 1.75
-@export_range(1, 4) var final_interval_multiplier := 1.0
-@export_range(0, 60) var first_arrival_delay_s := 1.5
-@export_range(0, 120) var opening_hold_s := 18.0
-@export_range(1, 600) var ramp_seconds := 72.0
-@export_range(0, 300) var bonus_onset_s := 12.0
-@export_range(0, 300) var negative_onset_s := 30.0
+@export_range(1, 4) var opening_interval_multiplier := 1.45
+@export_range(0.1, 4) var final_interval_multiplier := 0.9
+@export_range(0, 60) var first_arrival_delay_s := 1.0
+@export_range(0, 120) var opening_hold_s := 6.0
+@export_range(1, 600) var ramp_seconds := 48.0
+@export_range(1, 600) var density_doubling_s := 180.0
+@export_range(0, 300) var bonus_onset_s := 8.0
 @export_range(0, 0.5) var bonus_share := 0.10
-@export_range(0, 0.5) var negative_share := 0.08
 
 func ramp(elapsed: float, onset: float) -> float:
 	return smoothstep(0, 1, clampf((elapsed - onset) / ramp_seconds, 0, 1))
 
 func interval_multiplier(elapsed: float) -> float:
-	return lerpf(opening_interval_multiplier, final_interval_multiplier, ramp(elapsed, opening_hold_s))
+	var early := lerpf(opening_interval_multiplier, final_interval_multiplier, ramp(elapsed, opening_hold_s))
+	var late := maxf(0, elapsed - opening_hold_s - ramp_seconds)
+	return early / (1.0 + late / density_doubling_s)
+
+func drain(elapsed: float) -> float:
+	return initial_drain + elapsed * (drain_growth + elapsed * drain_acceleration)
+
+func arrival_boost() -> float:
+	return minf(extra_animal_rate, 0.9 * maxf(0, speed_multiplier - 1.0))
+
+func burn(elapsed: float, active_s := 0.0) -> float:
+	return (overflow_burn + elapsed * burn_growth) * (1.0 + pow(active_s / escalation_seconds, 2))
+
+func burn_cost(elapsed: float, active_s: float, dt: float) -> float:
+	# The product is cubic, so Simpson's rule integrates a tick exactly.
+	return dt / 6.0 * (burn(elapsed, active_s)
+		+ 4.0 * burn(elapsed + dt * 0.5, active_s + dt * 0.5)
+		+ burn(elapsed + dt, active_s + dt))
+
+func time_to_normal(elapsed: float, surplus: float, active_s := 0.0) -> float:
+	var low := 0.0
+	var high := maxf(0, surplus) / burn(elapsed, active_s)
+	for i in 40:
+		var mid := (low + high) * 0.5
+		if burn_cost(elapsed, active_s, mid) < surplus:
+			low = mid
+		else:
+			high = mid
+	return high
+
+func cost(start: float, seconds: float) -> float:
+	var slope := drain_growth + 2 * start * drain_acceleration
+	return seconds * (drain(start) + seconds * (0.5 * slope + seconds * drain_acceleration / 3))
+
+func time_to_empty(start: float, amount: float) -> float:
+	var low := 0.0
+	var high := amount / drain(start)
+	for i in 40:
+		var middle := (low + high) / 2
+		if cost(start, middle) < amount:
+			low = middle
+		else:
+			high = middle
+	return high

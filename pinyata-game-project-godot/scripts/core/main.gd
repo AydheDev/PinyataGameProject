@@ -20,33 +20,56 @@ var destroyed_count := 0
 var escaped_count := 0
 var assembly: Assembly
 var aiming_finger := -1
+var mouse_blocked := false
+
+func clear_pointers() -> void:
+	aiming_finger = -1
+	mouse_blocked = false
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_PAUSED:
-		aiming_finger = -1
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		clear_pointers()
 
-func _unhandled_input(event: InputEvent) -> void:
+# Observe releases over the review UI as well as over the belt.
+func pointer_edge(event: InputEvent) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		assembly.forward_primary(event, $Review.covers(event.position))
-		if not $Review.covers(event.position) and aiming_finger == -1:
-			aim_requested.emit(event.position)
-	if event is InputEventScreenTouch and not event.pressed:
-		if event.index == aiming_finger:
-			aiming_finger = -1
+	var touch := event is InputEventScreenTouch
+	if not touch and event.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if event is InputEventScreenTouch and event.pressed:
-		assembly.forward_primary(event, $Review.covers(event.position))
-		if aiming_finger == -1 and not $Review.covers(event.position):
+	var down := event.is_pressed() and not event.is_canceled()
+	if not touch:
+		mouse_blocked = down and (get_tree().paused or $Review.covers(event.position))
+	if not down:
+		assembly.forward_primary(event, true)
+		if touch and event.index == aiming_finger:
+			aiming_finger = -1
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION or get_tree().paused:
+		return
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if not event.pressed or event.is_canceled() or $Review.covers(event.position):
+			return
+		if event is InputEventMouseButton and event.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if aiming_finger != -1:
+			return
+		assembly.forward_primary(event, false)
+		if assembly.input_locked():
+			return
+		if event is InputEventScreenTouch:
 			aiming_finger = event.index
-			aim_requested.emit(event.position)
+		aim_requested.emit(event.position)
 	elif event is InputEventScreenDrag and event.index == aiming_finger:
-		if not $Review.covers(event.position):
-			aim_requested.emit(event.position)
-	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
-		if aiming_finger == -1 and not $Review.ui_mouse_drag and not $Review.covers(event.position):
-			aim_requested.emit(event.position)
+		_move_pointer(event.position)
+	elif event is InputEventMouseMotion and aiming_finger == -1 and not mouse_blocked:
+		_move_pointer(event.position)
+
+func _move_pointer(pixel: Vector2) -> void:
+	if assembly.input_locked() or $Review.covers(pixel):
+		return
+	aim_requested.emit(pixel)
 
 func _ready() -> void:
 	settings = defaults.duplicate()
@@ -55,7 +78,7 @@ func _ready() -> void:
 	escaped.connect(func(_id, _hp): escaped_count += 1)
 	assembly = Assembly.new()
 	$World.add_child(assembly)
-	assembly.call("setup", self)
+	assembly.setup(self)
 
 func project_to_belt(stable_camera: Camera3D, pixel: Vector2) -> Variant:
 	# Use the same projection matrix as unproject_position. Ray origins based on
@@ -70,7 +93,8 @@ func project_to_belt(stable_camera: Camera3D, pixel: Vector2) -> Variant:
 func review_action(action: StringName) -> void:
 	match action:
 		&"review_pause":
-			if not assembly.survival.game_over:
+			if not assembly.survival.game_over and not assembly.survival.waiting_for_choice():
+				clear_pointers()
 				get_tree().paused = not get_tree().paused
 		&"review_restart":
 			get_tree().paused = false

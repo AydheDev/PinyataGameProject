@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 
 const Shapes = preload("res://ToyShapes.gd")
 static var shapes := Shapes.new()
@@ -151,3 +151,8 @@ func turtle() -> void:
 	layered(Vector3(0,0.55,-0.11),Vector3(1.60,1.0,1.68),["ffe072","92c84c","37af83","268780","276b80"])
 	oval(Vector3(0,0.44,0.86),Vector3(0.73,0.67,0.80),"69d79b")
 	eyes(Vector3(0,0.65,1.02),0.22,0.22)
+
+func show_spoiled() -> void:
+	var mark := shapes.tube(self, Vector3.UP * (body_pos.y + body_size.y * 0.63), 0.07, 0.34, 0.34, "4b2358")
+	for angle in [-PI / 4, PI / 4]:
+		shapes.box(self, mark.position + Vector3.UP * 0.05, Vector3(0.50, 0.045, 0.11), "adf04d").rotation.y = angle

@@ -1,5 +1,8 @@
 ﻿extends Resource
 
+@export_group("Run")
+@export_range(0, 2147483647) var run_seed := 723
+
 @export_group("Conveyor")
 @export_range(1, 50) var belt_width := 12.0
 @export_range(1, 80) var belt_length := 18.0
