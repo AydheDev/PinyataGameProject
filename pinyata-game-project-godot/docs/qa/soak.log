@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.24 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5090 Laptop GPU
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+elapsed_s fps nodes objects active bursts flashes spawned destroyed escaped swings
+2.716 1 102 1784 0 0 0 0 0 0 0
+30.008 60 250 1973 11 1 0 43 7 25 40
+60.003 60 308 2033 13 1 0 98 12 73 86
+90.000 60 289 2006 12 0 0 151 22 117 132
+120.015 60 283 2000 12 0 0 201 26 163 178
+150.009 60 287 2010 15 0 1 254 28 211 225
+180.015 59 236 1965 10 2 0 302 38 254 271
+210.002 60 289 2005 11 0 0 358 50 297 317
+240.005 60 345 2063 13 0 0 413 60 340 363
+270.011 60 217 1929 7 0 0 457 68 382 409
+300.000 59 256 1978 10 1 0 509 80 419 455
+physics ticks=18000 wall_ms=303667 peaks active/bursts/flashes=[16, 4, 1]
+drained=true accounting_errors=0 ongoing idle flashes=1

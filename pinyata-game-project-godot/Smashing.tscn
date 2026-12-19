@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Smashing.gd" id="1_game"]
+
+[ext_resource type="Script" path="res://SwingBat.gd" id="2_bat"]
+[ext_resource type="Script" path="res://Combat.gd" id="3_combat"]
+
+[sub_resource type="Resource" id="Balance"]
+script = ExtResource("3_combat")
+resource_local_to_scene = true
+
+[node name="Smashing" type="Node3D"]
+script = ExtResource("1_game")
+combat = SubResource("Balance")
+
+[node name="Bat" type="Node3D" parent="."]
+script = ExtResource("2_bat")

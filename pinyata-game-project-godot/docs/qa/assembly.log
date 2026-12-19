@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+Before reset contacts=[1, 2, 3, 4] hits=[[2, 1, 1.32558139534884], [1, 1, 0.5]] terminal IDs=[3, 1]
+Fresh run swings=15 spawned=17 active=12 destroyed=4 escaped=1
+Assembly checks 22 failures 0

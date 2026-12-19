@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+paced=false taps=false final times [113.88, 34.6, 120.0, 120.0]
+15s samples=240 meanHP=6.47 projected_escape_pct=0.46 animal_esc=0 alive=4/4 boosts=0
+30s samples=240 meanHP=14.10 projected_escape_pct=17.31 animal_esc=7 alive=4/4 boosts=0
+60s samples=378 meanHP=11.22 projected_escape_pct=3.73 animal_esc=12 alive=3/4 boosts=0
+90s samples=360 meanHP=14.82 projected_escape_pct=10.85 animal_esc=17 alive=3/4 boosts=0
+120s samples=335 meanHP=13.79 projected_escape_pct=9.24 animal_esc=24 alive=2/4 boosts=0
+paced=false taps=true final times [120.0, 120.0, 120.0, 120.0]
+15s samples=240 meanHP=4.17 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=32
+30s samples=240 meanHP=7.54 projected_escape_pct=2.34 animal_esc=0 alive=4/4 boosts=68
+60s samples=480 meanHP=7.15 projected_escape_pct=3.20 animal_esc=0 alive=4/4 boosts=140
+90s samples=480 meanHP=5.21 projected_escape_pct=0.27 animal_esc=0 alive=4/4 boosts=212
+120s samples=480 meanHP=6.52 projected_escape_pct=0.02 animal_esc=0 alive=4/4 boosts=280
+paced=true taps=false final times [120.0, 120.0, 120.0, 120.0]
+15s samples=240 meanHP=2.05 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=0
+30s samples=240 meanHP=3.08 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=0
+60s samples=480 meanHP=3.19 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=0
+90s samples=480 meanHP=6.48 projected_escape_pct=0.35 animal_esc=0 alive=4/4 boosts=0
+120s samples=480 meanHP=11.98 projected_escape_pct=1.92 animal_esc=0 alive=4/4 boosts=0
+paced=true taps=true final times [120.0, 120.0, 120.0, 120.0]
+15s samples=240 meanHP=1.65 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=32
+30s samples=240 meanHP=1.91 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=68
+60s samples=480 meanHP=2.05 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=140
+90s samples=480 meanHP=3.26 projected_escape_pct=0.00 animal_esc=0 alive=4/4 boosts=212
+120s samples=480 meanHP=5.54 projected_escape_pct=0.03 animal_esc=0 alive=4/4 boosts=280

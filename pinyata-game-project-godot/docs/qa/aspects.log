@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.24 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5090 Laptop GPU
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+native (1152, 720) logical [P: (0.0, 0.0), S: (1280.0, 800.0)] closed toggle pixels [P: (10.8, 10.8), S: (117.9, 39.6)]
+native (390, 844) logical [P: (0.0, 0.0), S: (1280.0, 2770.0)] closed toggle pixels [P: (3.65625, 3.656318), S: (39.91406, 13.4065)]
+native (844, 390) logical [P: (0.0, 0.0), S: (1731.0, 800.0)] closed toggle pixels [P: (5.850953, 5.85), S: (63.87291, 21.45)]
+Aspect/input failures 0
