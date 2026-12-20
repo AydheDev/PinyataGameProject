@@ -1,0 +1,36 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+2026-12-20T123746-18cd66bce75e1ca0 casual/first seed=723 depletion 85.05s score=1634 xp=1794 L4 kills=78 escaped=14
+2026-12-20T123748-774e49a0247c2177 casual/first seed=2026 theft 64.62s score=870 xp=1000 L4 kills=52 escaped=9
+2026-12-20T123749-012b2d62ec84696e casual/first seed=5014 depletion 313.67s score=19001 xp=19271 L9 kills=594 escaped=20
+2026-12-20T123757-b325d3878e839ab8 casual/first seed=119 depletion 50.68s score=687 xp=787 L3 kills=34 escaped=7
+2026-12-20T123758-0de551fba66ca5dc casual/power seed=723 depletion 399.34s score=25304 xp=25304 L10 kills=884 escaped=0
+2026-12-20T123808-df2717cdc628b83e casual/power seed=2026 depletion 458.99s score=34756 xp=34836 L11 kills=1118 escaped=6
+2026-12-20T123819-faa41a660731aef6 casual/power seed=5014 depletion 313.95s score=16865 xp=16875 L9 kills=614 escaped=1
+2026-12-20T123826-3c2c18fd3c99418b casual/power seed=119 depletion 437.17s score=32111 xp=32151 L11 kills=1032 escaped=3
+2026-12-20T123838-bccda90d378c1465 competent/first seed=723 depletion 467.52s score=38567 xp=38567 L11 kills=1153 escaped=0
+2026-12-20T123849-df7465906c316fd6 competent/first seed=2026 depletion 538.12s score=60134 xp=60134 L13 kills=1506 escaped=0
+2026-12-20T123903-e197d73b0979d210 competent/first seed=5014 depletion 511.70s score=54682 xp=54682 L12 kills=1368 escaped=0
+2026-12-20T123916-2f9f3ccf1f069784 competent/first seed=119 depletion 506.36s score=59344 xp=59344 L13 kills=1340 escaped=0
+2026-12-20T123928-2e1bcedd35d20dab competent/power seed=723 depletion 382.36s score=23477 xp=23477 L10 kills=825 escaped=0
+2026-12-20T123936-b6a8c0a4dfeb2175 competent/power seed=2026 depletion 468.03s score=36576 xp=36576 L11 kills=1165 escaped=0
+2026-12-20T123947-3a85cfcf75fb3479 competent/power seed=5014 depletion 383.49s score=23821 xp=23821 L10 kills=830 escaped=0
+2026-12-20T123956-addb8d9e032875b8 competent/power seed=119 depletion 428.84s score=31657 xp=31657 L11 kills=1014 escaped=0
+2026-12-20T124007-9b98e4f050c99331 expert/first seed=723 depletion 485.70s score=41129 xp=41129 L11 kills=1229 escaped=0
+2026-12-20T124019-324b9cd3694dae0a expert/first seed=2026 depletion 570.45s score=68165 xp=68165 L14 kills=1675 escaped=0
+2026-12-20T124035-3b8ef213fa315a96 expert/first seed=5014 depletion 492.58s score=49822 xp=49822 L12 kills=1283 escaped=0
+2026-12-20T124047-4041c13b3c50b33a expert/first seed=119 depletion 573.52s score=75922 xp=75922 L14 kills=1664 escaped=0
+2026-12-20T124104-56f9bc7d2844a01d expert/power seed=723 depletion 402.84s score=25946 xp=25946 L10 kills=897 escaped=0
+2026-12-20T124113-691779165825cba5 expert/power seed=2026 depletion 467.85s score=36795 xp=36795 L11 kills=1167 escaped=0
+2026-12-20T124125-172578f4bfa1e5a5 expert/power seed=5014 depletion 382.21s score=23759 xp=23759 L10 kills=828 escaped=0
+2026-12-20T124134-c227224d760310de expert/power seed=119 depletion 427.47s score=31404 xp=31404 L11 kills=1009 escaped=0
+History scripted matched=24 incomplete=0 rejected=0
+GROUP casual/first M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=128.51s deaths=4 cutoff=0 300s=1/4 600s=0/4
+GROUP casual/power M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=402.36s deaths=4 cutoff=0 300s=4/4 600s=0/4
+GROUP competent/first M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=505.92s deaths=4 cutoff=0 300s=4/4 600s=0/4
+GROUP competent/power M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=415.68s deaths=4 cutoff=0 300s=4/4 600s=0/4
+GROUP expert/first M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=530.56s deaths=4 cutoff=0 300s=4/4 600s=0/4
+GROUP expert/power M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=600 n=4 mean=420.09s deaths=4 cutoff=0 300s=4/4 600s=0/4
+Exported user://playtests/v1/exports/qa-candidate-complete.json

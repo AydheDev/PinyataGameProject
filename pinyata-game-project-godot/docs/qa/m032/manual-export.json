@@ -1,0 +1,718 @@
+{
+	"bucket_s": 30,
+	"comparisons": [
+		{
+			"accuracy": 0.0,
+			"active_s": 1.8500000000000025,
+			"adjusted": false,
+			"animal_hits": 0,
+			"build": "M03.2-95ee282033e8359c",
+			"cutoffs": 0,
+			"deaths": 0,
+			"escapes": 0,
+			"first_level_s": 0.0,
+			"known_300": 0,
+			"known_600": 0,
+			"leveled": 0,
+			"limit_s": 0.0,
+			"mean_first_level_s": null,
+			"mean_observed_s": 0.9250000000000013,
+			"mean_xp": 0,
+			"n": 2,
+			"od_s": 0.0,
+			"od_uptime": 0.0,
+			"other_ends": 2,
+			"perks": "player",
+			"policy": "manual",
+			"protocol": "",
+			"reached_300": 0,
+			"reached_600": 0,
+			"swings": 2,
+			"timed": 0,
+			"timed_rate": 0.0,
+			"tuning_id": "86084ccebde94f15",
+			"useful": 0.0,
+			"useful_dps": 0.0,
+			"xp": 0
+		}
+	],
+	"incomplete": 1,
+	"rejected": 0,
+	"runs": [
+		{
+			"adjusted": false,
+			"bonuses": [],
+			"buckets": [
+				{
+					"accuracy": 0.0,
+					"animal_hits": 0,
+					"avg_active": 0.0,
+					"avg_density": 0.0,
+					"avg_hp": 0.0,
+					"avg_quota": 146.08871279922826,
+					"belt": [
+						0,
+						0,
+						0
+					],
+					"bonus_offers": 0,
+					"bonus_picks": 0,
+					"bonus_queued": 0,
+					"bonus_rolls": 0,
+					"burn": 0.0,
+					"by_kind": {},
+					"choices": 0,
+					"damage": 0.0,
+					"drain": 7.833873775802658,
+					"earned": 0,
+					"escapes": 0,
+					"from_s": 0,
+					"kills": 0,
+					"last_quota": 142.16612622419734,
+					"last_score": 0.0,
+					"last_xp": 0.0,
+					"late": 0,
+					"levels": 0,
+					"min_quota": 142.16612622419734,
+					"misses": 1,
+					"od_entries": 0,
+					"od_s": 0.0,
+					"od_uptime": 0.0,
+					"offers": 0,
+					"overkill": 0.0,
+					"peak_active": 0,
+					"peak_burn": 0.0,
+					"refill": 0.0,
+					"score_loss": 0,
+					"seconds": 0.8666666666666677,
+					"spawn_rate": 0.0,
+					"spawns": 0,
+					"swings": 1,
+					"theft": 0.0,
+					"timed": 0,
+					"timed_hits": 0,
+					"timed_rate": 0.0,
+					"useful": 0.0,
+					"useful_dps": 0.0
+				}
+			],
+			"build": "M03.2-95ee282033e8359c",
+			"choices": [],
+			"drives": [],
+			"end": {
+				"belt": {
+					"escapes": 0.0,
+					"kills": 0.0,
+					"mean_pct": null,
+					"phases": {
+						"late": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						"middle": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						"opening": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						}
+					},
+					"sections": [
+						0.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"escapes": 0.0,
+				"event": "end",
+				"kills": 0.0,
+				"level": 1.0,
+				"quota": 142.16612622419734,
+				"ranks": {},
+				"reason": "quit",
+				"score": 0.0,
+				"swings": 1.0,
+				"t": 0.8666666666666677,
+				"wall": 0.7917489999999999,
+				"xp": 0.0
+			},
+			"engine": "4.8-stable (official)",
+			"id": "2026-12-20T123838-b43b1df5db2c092b",
+			"interruption_wall_s": {},
+			"levels": [],
+			"limit_s": 0.0,
+			"offers": [],
+			"perks": "player",
+			"policy": "manual",
+			"preset": "candidate",
+			"protocol": "",
+			"seed": 723.0,
+			"source": "manual",
+			"total": {
+				"accuracy": 0.0,
+				"animal_hits": 0,
+				"avg_active": 0.0,
+				"avg_density": 0.0,
+				"avg_hp": 0.0,
+				"avg_quota": 146.08871279922826,
+				"belt": [
+					0,
+					0,
+					0
+				],
+				"bonus_offers": 0,
+				"bonus_picks": 0,
+				"bonus_queued": 0,
+				"bonus_rolls": 0,
+				"burn": 0.0,
+				"by_kind": {},
+				"choices": 0,
+				"damage": 0.0,
+				"drain": 7.833873775802658,
+				"earned": 0,
+				"escapes": 0,
+				"kills": 0,
+				"last_quota": 142.16612622419734,
+				"last_score": 0.0,
+				"last_xp": 0.0,
+				"late": 0,
+				"levels": 0,
+				"min_quota": 142.16612622419734,
+				"misses": 1,
+				"od_entries": 0,
+				"od_s": 0.0,
+				"od_uptime": 0.0,
+				"offers": 0,
+				"overkill": 0.0,
+				"peak_active": 0,
+				"peak_burn": 0.0,
+				"refill": 0.0,
+				"score_loss": 0,
+				"seconds": 0.8666666666666677,
+				"spawn_rate": 0.0,
+				"spawns": 0,
+				"swings": 1,
+				"theft": 0.0,
+				"timed": 0,
+				"timed_hits": 0,
+				"timed_rate": 0.0,
+				"useful": 0.0,
+				"useful_dps": 0.0
+			},
+			"tuning_id": "86084ccebde94f15"
+		},
+		{
+			"adjusted": false,
+			"bonuses": [],
+			"buckets": [
+				{
+					"accuracy": 0.0,
+					"animal_hits": 0,
+					"avg_active": 0.0,
+					"avg_density": 0.0,
+					"avg_hp": 0.0,
+					"avg_quota": 145.56046680211404,
+					"belt": [
+						0,
+						0,
+						0
+					],
+					"bonus_offers": 0,
+					"bonus_picks": 0,
+					"bonus_queued": 0,
+					"bonus_rolls": 0,
+					"burn": 0.0,
+					"by_kind": {},
+					"choices": 0,
+					"damage": 0.0,
+					"drain": 8.893620260586573,
+					"earned": 0,
+					"escapes": 0,
+					"from_s": 0,
+					"kills": 0,
+					"last_quota": 141.10637973941343,
+					"last_score": 0.0,
+					"last_xp": 0.0,
+					"late": 0,
+					"levels": 0,
+					"min_quota": 141.10637973941343,
+					"misses": 1,
+					"od_entries": 0,
+					"od_s": 0.0,
+					"od_uptime": 0.0,
+					"offers": 0,
+					"overkill": 0.0,
+					"peak_active": 0,
+					"peak_burn": 0.0,
+					"refill": 0.0,
+					"score_loss": 0,
+					"seconds": 0.9833333333333348,
+					"spawn_rate": 0.0,
+					"spawns": 0,
+					"swings": 1,
+					"theft": 0.0,
+					"timed": 0,
+					"timed_hits": 0,
+					"timed_rate": 0.0,
+					"useful": 0.0,
+					"useful_dps": 0.0
+				}
+			],
+			"build": "M03.2-95ee282033e8359c",
+			"choices": [],
+			"drives": [],
+			"end": {
+				"belt": {
+					"escapes": 0.0,
+					"kills": 0.0,
+					"mean_pct": null,
+					"phases": {
+						"late": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						"middle": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						"opening": {
+							"escapes": 0.0,
+							"kills": 0.0,
+							"mean_pct": null,
+							"sections": [
+								0.0,
+								0.0,
+								0.0,
+								0.0,
+								0.0
+							]
+						}
+					},
+					"sections": [
+						0.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
+					]
+				},
+				"escapes": 0.0,
+				"event": "end",
+				"kills": 0.0,
+				"level": 1.0,
+				"quota": 141.10637973941343,
+				"ranks": {},
+				"reason": "quit",
+				"score": 0.0,
+				"swings": 1.0,
+				"t": 0.9833333333333348,
+				"wall": 0.918338,
+				"xp": 0.0
+			},
+			"engine": "4.8-stable (official)",
+			"id": "2026-12-20T123840-48efd0ccfad622b1",
+			"interruption_wall_s": {},
+			"levels": [],
+			"limit_s": 0.0,
+			"offers": [],
+			"perks": "player",
+			"policy": "manual",
+			"preset": "candidate",
+			"protocol": "",
+			"seed": 723.0,
+			"source": "manual",
+			"total": {
+				"accuracy": 0.0,
+				"animal_hits": 0,
+				"avg_active": 0.0,
+				"avg_density": 0.0,
+				"avg_hp": 0.0,
+				"avg_quota": 145.56046680211404,
+				"belt": [
+					0,
+					0,
+					0
+				],
+				"bonus_offers": 0,
+				"bonus_picks": 0,
+				"bonus_queued": 0,
+				"bonus_rolls": 0,
+				"burn": 0.0,
+				"by_kind": {},
+				"choices": 0,
+				"damage": 0.0,
+				"drain": 8.893620260586573,
+				"earned": 0,
+				"escapes": 0,
+				"kills": 0,
+				"last_quota": 141.10637973941343,
+				"last_score": 0.0,
+				"last_xp": 0.0,
+				"late": 0,
+				"levels": 0,
+				"min_quota": 141.10637973941343,
+				"misses": 1,
+				"od_entries": 0,
+				"od_s": 0.0,
+				"od_uptime": 0.0,
+				"offers": 0,
+				"overkill": 0.0,
+				"peak_active": 0,
+				"peak_burn": 0.0,
+				"refill": 0.0,
+				"score_loss": 0,
+				"seconds": 0.9833333333333348,
+				"spawn_rate": 0.0,
+				"spawns": 0,
+				"swings": 1,
+				"theft": 0.0,
+				"timed": 0,
+				"timed_hits": 0,
+				"timed_rate": 0.0,
+				"useful": 0.0,
+				"useful_dps": 0.0
+			},
+			"tuning_id": "86084ccebde94f15"
+		}
+	],
+	"schema": 1,
+	"source": "manual",
+	"tuning": {
+		"86084ccebde94f15": {
+			"combat": {
+				"boosted_damage": 1.65,
+				"boosted_radius": 1.35,
+				"buffer_seconds": 0.12,
+				"positive_end": 0.1,
+				"positive_hp": 3.0,
+				"positive_start": 0.04,
+				"post_seconds": 0.1,
+				"ramp_seconds": 90.0
+			},
+			"encounters": {
+				"kinds": [
+					"bird",
+					"donkey",
+					"turtle"
+				],
+				"preset": "staged",
+				"reference": [
+					40.0,
+					47.0,
+					13.0
+				],
+				"schedule": {
+					"interpolation": "smoothstep",
+					"kinds": [
+						"bird",
+						"donkey",
+						"turtle"
+					],
+					"late": [
+						25.0,
+						45.0,
+						30.0
+					],
+					"late_s": 90.0,
+					"middle": [
+						32.0,
+						48.0,
+						20.0
+					],
+					"middle_s": 30.0,
+					"opening": [
+						40.0,
+						47.0,
+						13.0
+					],
+					"opening_hold_s": 6.0,
+					"tickets": 100.0
+				}
+			},
+			"game": {
+				"at_risk_fraction": 0.1,
+				"belt_length": 13.5,
+				"belt_speed": 3.0,
+				"belt_width": 12.0,
+				"bird_hp": 0.5,
+				"bird_weight": 40.0,
+				"candy_count": [
+					15.0,
+					30.0
+				],
+				"candy_lifetime": "(1.0, 2.0)",
+				"cluster_chance": 0.45,
+				"donkey_hp": 3.25,
+				"donkey_weight": 47.0,
+				"edge_fraction": 0.2,
+				"impact_radius": 2.15,
+				"max_damage": 3.0,
+				"power": 1.0,
+				"shake_duration": 0.16,
+				"shake_limit_m": 0.15,
+				"shake_m_per_excess": 0.035,
+				"spawn_health_exponent": 0.5,
+				"spawn_interval": 0.82,
+				"swing_interval": 0.61,
+				"tracking_response": 0.1,
+				"turtle_hp": 8.0,
+				"turtle_weight": 13.0
+			},
+			"hit_stop": {
+				"max_s": 0.15,
+				"single_s": 0.06
+			},
+			"physics_hz": 60.0,
+			"population_combat": {
+				"boosted_damage": 1.65,
+				"boosted_radius": 1.35,
+				"buffer_seconds": 0.12,
+				"positive_end": 0.1,
+				"positive_hp": 3.0,
+				"positive_start": 0.04,
+				"post_seconds": 0.1,
+				"ramp_seconds": 90.0
+			},
+			"survival": {
+				"animal_multiplier": 1.5,
+				"belt_reward_chance": 0.04,
+				"bird_points": 10.0,
+				"bird_theft": 5.0,
+				"bonus_onset_s": 8.0,
+				"bonus_points": 50.0,
+				"bonus_share": 0.1,
+				"burn_growth": 0.17,
+				"capacity": 150.0,
+				"density_doubling_s": 180.0,
+				"donkey_points": 20.0,
+				"donkey_theft": 10.0,
+				"drain_acceleration": 0.00034,
+				"drain_growth": 0.09,
+				"effect_multiplier": 1.6,
+				"escalation_seconds": 15.0,
+				"extra_animal_rate": 0.15,
+				"final_interval_multiplier": 0.9,
+				"first_arrival_delay_s": 1.0,
+				"initial_drain": 9.0,
+				"opening_hold_s": 6.0,
+				"opening_interval_multiplier": 1.45,
+				"overflow_burn": 42.0,
+				"preset": 0.0,
+				"progression": {
+					"cost_exponent": 1.35,
+					"cost_growth": 85.0,
+					"early_growth": 1.8,
+					"early_steps": 3.0,
+					"first_cost": 160.0,
+					"late_growth": 1.32,
+					"legacy_curve": false,
+					"max_cost": 12000.0,
+					"middle_growth": 1.55,
+					"middle_steps": 4.0,
+					"parents": {
+						"bat": "player",
+						"smash": "bat"
+					},
+					"perks": [
+						{
+							"add": {
+								"damage": 0.25
+							},
+							"description": "Add 25% base damage to Smash.",
+							"every": 0.0,
+							"id": "batter",
+							"limit": 3.0,
+							"multiply": {},
+							"scope": "bat",
+							"tags": [
+								"damage"
+							],
+							"title": "Heavy Hitter",
+							"weight": 1.0
+						},
+						{
+							"add": {
+								"radius": 0.12
+							},
+							"description": "Add 12% base radius to Smash.",
+							"every": 0.0,
+							"id": "reach",
+							"limit": 3.0,
+							"multiply": {},
+							"scope": "bat",
+							"tags": [
+								"area"
+							],
+							"title": "Long Barrel",
+							"weight": 1.0
+						},
+						{
+							"add": {
+								"points": 0.1
+							},
+							"description": "Add 10% base candy per animal.",
+							"every": 0.0,
+							"id": "yield",
+							"limit": 3.0,
+							"multiply": {},
+							"scope": "player",
+							"tags": [
+								"candy"
+							],
+							"title": "Sweet Tooth",
+							"weight": 1.0
+						},
+						{
+							"add": {
+								"speed": 0.15
+							},
+							"description": "Swing 15% faster per rank.",
+							"every": 0.0,
+							"id": "rhythm",
+							"limit": 2.0,
+							"multiply": {},
+							"scope": "bat",
+							"tags": [
+								"speed"
+							],
+							"title": "Quick Hands",
+							"weight": 1.0
+						},
+						{
+							"add": {},
+							"description": "Double Smash damage.",
+							"every": 0.0,
+							"id": "smash_core",
+							"limit": 1.0,
+							"multiply": {
+								"damage": 2.0
+							},
+							"scope": "smash",
+							"tags": [
+								"damage"
+							],
+							"title": "Anvil",
+							"weight": 0.45
+						},
+						{
+							"add": {},
+							"description": "Every fifth animal contact pays triple candy.",
+							"every": 5.0,
+							"id": "jackpot",
+							"limit": 1.0,
+							"multiply": {
+								"points": 3.0
+							},
+							"scope": "player",
+							"tags": [
+								"candy"
+							],
+							"title": "Jackpot",
+							"weight": 0.45
+						},
+						{
+							"add": {},
+							"description": "Every third Smash hit deals double damage with 25% more radius.",
+							"every": 3.0,
+							"id": "quake",
+							"limit": 1.0,
+							"multiply": {
+								"damage": 2.0,
+								"effect": 1.6,
+								"radius": 1.25
+							},
+							"scope": "smash",
+							"tags": [
+								"area",
+								"damage"
+							],
+							"title": "Earthquake",
+							"weight": 0.45
+						},
+						{
+							"add": {},
+							"description": "Every fourth animal contact deals 2.5 times the damage.",
+							"every": 4.0,
+							"id": "frenzy",
+							"limit": 1.0,
+							"multiply": {
+								"damage": 2.5,
+								"effect": 1.8
+							},
+							"scope": "bat",
+							"tags": [
+								"damage"
+							],
+							"title": "Drum Roll",
+							"weight": 0.45
+						}
+					],
+					"reference_catalogue": null,
+					"repeat_factor": 0.55,
+					"tag_limits": {
+						"area": 3.0,
+						"candy": 3.0,
+						"damage": 5.0,
+						"speed": 2.0
+					},
+					"tag_weights": {
+						"area": 1.0,
+						"candy": 1.0,
+						"damage": 1.0,
+						"speed": 1.0
+					}
+				},
+				"radius_multiplier": 1.35,
+				"ramp_seconds": 48.0,
+				"refill_fraction": 0.22,
+				"speed_multiplier": 1.4,
+				"start_fraction": 1.0,
+				"turtle_points": 30.0,
+				"turtle_theft": 15.0
+			}
+		}
+	}
+}

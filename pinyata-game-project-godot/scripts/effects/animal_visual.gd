@@ -4,7 +4,8 @@ const Shapes = preload("res://ToyShapes.gd")
 static var shapes := Shapes.new()
 static var sheets := {}
 var paper := ShaderMaterial.new()
-var kind: StringName
+@export var kind: StringName
+@export var torso: MeshInstance3D
 var cardboard := ShaderMaterial.new()
 var damage := 0.0
 var peeling: Tween
@@ -12,9 +13,21 @@ var filling: Node3D
 var body_pos: Vector3
 var body_size: Vector3
 
+func binding_errors() -> PackedStringArray:
+	if torso == null:
+		return PackedStringArray(["Assign the actor's damage Torso mesh."])
+	return PackedStringArray()
+
 func _init() -> void:
 	paper.shader = preload("res://shaders/fringe.gdshader")
 	cardboard.shader = preload("res://shaders/cardboard.gdshader")
+
+func _ready() -> void:
+	if torso != null:
+		if torso.material_override is ShaderMaterial:
+			paper = torso.material_override
+		body_pos = torso.position
+		body_size = torso.scale
 
 func configure(species: StringName) -> void:
 	if kind == species:

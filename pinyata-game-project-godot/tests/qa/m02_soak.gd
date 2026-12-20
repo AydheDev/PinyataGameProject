@@ -4,7 +4,7 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	var path = ProjectSettings.get_setting("application/run/main_scene")
+	var path = "res://scenes/main/Main.tscn"
 	assert(change_scene_to_file(path) == OK)
 	await scene_changed
 	var start := Time.get_ticks_msec()

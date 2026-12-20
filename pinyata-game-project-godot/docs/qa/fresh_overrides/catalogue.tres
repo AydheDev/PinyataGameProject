@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PinataAssetCatalogue" format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/actor_definition.gd" id="1_pmqnp"]
+[ext_resource type="PackedScene" path="res://docs/qa/fresh_overrides/actor.tscn" id="2_ysjcp"]
+[ext_resource type="PackedScene" path="res://scenes/entities/DonkeyVisual.tscn" id="3_hiad7"]
+[ext_resource type="Resource" path="res://resources/catalogue/donkey.tres" id="4_0fnak"]
+[ext_resource type="Resource" path="res://resources/catalogue/turtle.tres" id="5_w1mcx"]
+[ext_resource type="Resource" path="res://resources/catalogue/positive.tres" id="6_01g8c"]
+[ext_resource type="PackedScene" path="res://docs/qa/fresh_overrides/bat.tscn" id="7_jbfnn"]
+[ext_resource type="PackedScene" path="res://docs/qa/fresh_overrides/bat_visual.tscn" id="8_fwav8"]
+[ext_resource type="PackedScene" path="res://docs/qa/fresh_overrides/burst.tscn" id="9_6f8si"]
+[ext_resource type="PackedScene" path="res://docs/qa/fresh_overrides/effects.tscn" id="10_kc8x6"]
+[ext_resource type="Script" path="res://scripts/entities/asset_catalogue.gd" id="11_x6ffp"]
+
+[sub_resource type="Resource" id="Resource_mnnec"]
+script = ExtResource("1_pmqnp")
+id = &"bird"
+actor_scene = ExtResource("2_ysjcp")
+visual_scene = ExtResource("3_hiad7")
+base_hp = 7.0
+collision_radius = 0.49
+reward = 37
+theft = 11
+
+[resource]
+script = ExtResource("11_x6ffp")
+actors = Array[ExtResource("1_pmqnp")]([SubResource("Resource_mnnec"), ExtResource("4_0fnak"), ExtResource("5_w1mcx"), ExtResource("6_01g8c")])
+bat_scene = ExtResource("7_jbfnn")
+bat_visual = ExtResource("8_fwav8")
+effects_scene = ExtResource("10_kc8x6")
+burst_scene = ExtResource("9_6f8si")

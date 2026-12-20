@@ -10,7 +10,8 @@ class Host extends Node3D:
 	signal damaged(id: int, amount: float)
 	signal destroyed(id: int, kind: StringName, center: Vector2, excess: float)
 	signal escaped(id: int, hp: float)
-	var settings = preload("res://resources/configuration/defaults.tres").duplicate()
+	# This isolated fixture exercises the original 18 m belt and base HP values.
+	var settings = preload("res://scripts/core/settings.gd").new()
 	var radius_visible := false
 
 var host := Host.new()
@@ -32,6 +33,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func run() -> void:
+	root.size = Vector2i(1280,720)
 	root.add_child(host)
 	host.add_child(bat)
 	host.add_child(population)

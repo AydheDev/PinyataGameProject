@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/conveyor.gdshader" id="Surface"]
+
+[sub_resource type="ShaderMaterial" id="MovingSurface"]
+resource_local_to_scene = true
+shader = ExtResource("Surface")
+
+[sub_resource type="BoxMesh" id="Slab"]
+resource_local_to_scene = true
+size = Vector3(12, 0.5, 14)
+
+[node name="MovingDeck" type="MeshInstance3D"]
+material_override = SubResource("MovingSurface")
+mesh = SubResource("Slab")

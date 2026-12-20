@@ -53,7 +53,7 @@ func button(label: String) -> void:
 	check(false, "missing button " + label)
 
 func run() -> void:
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://scenes/main/Main.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed

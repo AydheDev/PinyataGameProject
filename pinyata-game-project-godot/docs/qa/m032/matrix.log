@@ -1,0 +1,54 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+Batch user://playtests/v1/scripted/qa-matrix-01 protocol main-60-v1
+Identity 2026-12-20T123746-18cd66bce75e1ca0 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual first 723 death active=85.055 xp=1794 score=1634 level=4 kills=78 escaped=14 wall_ms=1593.2
+Identity 2026-12-20T123748-774e49a0247c2177 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual first 2026 death active=64.617 xp=1000 score=870 level=4 kills=52 escaped=9 wall_ms=1161.9
+Identity 2026-12-20T123749-012b2d62ec84696e candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual first 5014 death active=313.673 xp=19271 score=19001 level=9 kills=594 escaped=20 wall_ms=7764.8
+Identity 2026-12-20T123757-b325d3878e839ab8 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual first 119 death active=50.679 xp=787 score=687 level=3 kills=34 escaped=7 wall_ms=1107.9
+Identity 2026-12-20T123758-0de551fba66ca5dc candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual power 723 death active=399.345 xp=25304 score=25304 level=10 kills=884 escaped=0 wall_ms=9479.5
+Identity 2026-12-20T123808-df2717cdc628b83e candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual power 2026 death active=458.987 xp=34836 score=34756 level=11 kills=1118 escaped=6 wall_ms=10662.5
+Identity 2026-12-20T123819-faa41a660731aef6 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual power 5014 death active=313.946 xp=16875 score=16865 level=9 kills=614 escaped=1 wall_ms=7579.0
+Identity 2026-12-20T123826-3c2c18fd3c99418b candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual power 119 death active=437.167 xp=32151 score=32111 level=11 kills=1032 escaped=3 wall_ms=11547.3
+Identity 2026-12-20T123838-bccda90d378c1465 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent first 723 death active=467.521 xp=38567 score=38567 level=11 kills=1153 escaped=0 wall_ms=11134.7
+Identity 2026-12-20T123849-df7465906c316fd6 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent first 2026 death active=538.116 xp=60134 score=60134 level=13 kills=1506 escaped=0 wall_ms=13509.3
+Identity 2026-12-20T123903-e197d73b0979d210 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent first 5014 death active=511.696 xp=54682 score=54682 level=12 kills=1368 escaped=0 wall_ms=13094.6
+Identity 2026-12-20T123916-2f9f3ccf1f069784 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent first 119 death active=506.358 xp=59344 score=59344 level=13 kills=1340 escaped=0 wall_ms=12359.4
+Identity 2026-12-20T123928-2e1bcedd35d20dab candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent power 723 death active=382.362 xp=23477 score=23477 level=10 kills=825 escaped=0 wall_ms=7982.4
+Identity 2026-12-20T123936-b6a8c0a4dfeb2175 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent power 2026 death active=468.026 xp=36576 score=36576 level=11 kills=1165 escaped=0 wall_ms=10364.2
+Identity 2026-12-20T123947-3a85cfcf75fb3479 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent power 5014 death active=383.487 xp=23821 score=23821 level=10 kills=830 escaped=0 wall_ms=8972.0
+Identity 2026-12-20T123956-addb8d9e032875b8 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent power 119 death active=428.841 xp=31657 score=31657 level=11 kills=1014 escaped=0 wall_ms=10898.2
+Identity 2026-12-20T124007-9b98e4f050c99331 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert first 723 death active=485.695 xp=41129 score=41129 level=11 kills=1229 escaped=0 wall_ms=11924.8
+Identity 2026-12-20T124019-324b9cd3694dae0a candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert first 2026 death active=570.447 xp=68165 score=68165 level=14 kills=1675 escaped=0 wall_ms=16155.9
+Identity 2026-12-20T124035-3b8ef213fa315a96 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert first 5014 death active=492.581 xp=49822 score=49822 level=12 kills=1283 escaped=0 wall_ms=12506.4
+Identity 2026-12-20T124047-4041c13b3c50b33a candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert first 119 death active=573.523 xp=75922 score=75922 level=14 kills=1664 escaped=0 wall_ms=16216.9
+Identity 2026-12-20T124104-56f9bc7d2844a01d candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert power 723 death active=402.844 xp=25946 score=25946 level=10 kills=897 escaped=0 wall_ms=9604.9
+Identity 2026-12-20T124113-691779165825cba5 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert power 2026 death active=467.848 xp=36795 score=36795 level=11 kills=1167 escaped=0 wall_ms=11909.3
+Identity 2026-12-20T124125-172578f4bfa1e5a5 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert power 5014 death active=382.215 xp=23759 score=23759 level=10 kills=828 escaped=0 wall_ms=8708.3
+Identity 2026-12-20T124134-c227224d760310de candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert power 119 death active=427.468 xp=31404 score=31404 level=11 kills=1009 escaped=0 wall_ms=11258.8
+Runs completed 24

@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/effects.gd" id="1"]
 
-[node name="Effects" type="Node3D"]
+[ext_resource type="Script" path="res://scripts/audio/factory_audio.gd" id="Sound"]
+
+[node name="Effects" type="Node3D" node_paths=PackedStringArray("audio")]
 script = ExtResource("1")
+audio = NodePath("Audio")
+standalone_catalogue_path = "res://resources/catalogue/default.tres"
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("Sound")

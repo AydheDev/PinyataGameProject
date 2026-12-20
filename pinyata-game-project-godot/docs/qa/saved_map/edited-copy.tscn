@@ -1,0 +1,453 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/main.gd" id="1_aqrv7"]
+[ext_resource type="Resource" path="res://resources/configuration/defaults.tres" id="2_q3agw"]
+[ext_resource type="Resource" path="res://resources/configuration/combat.tres" id="3_u0hxb"]
+[ext_resource type="Resource" path="res://resources/configuration/encounter_schedule.tres" id="4_3yg5w"]
+[ext_resource type="Resource" path="res://resources/configuration/survival.tres" id="5_syknm"]
+[ext_resource type="Script" path="res://scripts/integration/assembly.gd" id="6_kltqv"]
+[ext_resource type="Script" path="res://scripts/environment/factory.gd" id="7_lkjse"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/MovingDeck.tscn" id="8_gdwhw"]
+[ext_resource type="Shader" path="res://shaders/conveyor.gdshader" id="9_eo6dn"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorBase.tscn" id="10_lavo5"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorRail.tscn" id="11_idkv7"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/ConveyorSupport.tscn" id="12_l3o3d"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/FactoryFloor.tscn" id="13_wro0h"]
+[ext_resource type="Script" path="res://scenes/environment/components/scenery/factory_floor.gd" id="14_dt0xf"]
+[ext_resource type="Shader" path="res://shaders/tile.gdshader" id="15_pbnxg"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/MixerVat.tscn" id="16_vyggt"]
+[ext_resource type="Script" path="res://scenes/environment/components/scenery/mixer_vat.gd" id="17_l330q"]
+[ext_resource type="PackedScene" path="res://scenes/entities/Population.tscn" id="18_oev4t"]
+[ext_resource type="Script" path="res://scripts/entities/population.gd" id="19_hdcjt"]
+[ext_resource type="PackedScene" path="res://scenes/player/Bat.tscn" id="20_kpk7o"]
+[ext_resource type="Script" path="res://scripts/player/bat.gd" id="21_iyq6p"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Effects.tscn" id="22_urt6d"]
+[ext_resource type="Script" path="res://scripts/effects/effects.gd" id="23_v7bse"]
+[ext_resource type="Script" path="res://scripts/core/review.gd" id="24_o2aty"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g8dgs"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("9_eo6dn")
+shader_parameter/travel = null
+shader_parameter/drive = null
+shader_parameter/metres_per_unit = null
+shader_parameter/surface_tint = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_osk5t"]
+resource_local_to_scene = true
+size = Vector3(12, 0.5, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_abv7d"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iii0s"]
+resource_local_to_scene = true
+size = Vector3(12.64, 0.28, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bxjp3"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8745098, 0.60784316, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n2lrh"]
+resource_local_to_scene = true
+size = Vector3(0.36, 0.38, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t6nsn"]
+resource_local_to_scene = true
+albedo_color = Color(0.3019608, 0.5254902, 0.9254902, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_32tq6"]
+resource_local_to_scene = true
+size = Vector3(0.41, 0.15, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lia48"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8745098, 0.60784316, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lmtyo"]
+resource_local_to_scene = true
+size = Vector3(0.36, 0.38, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bqgvb"]
+resource_local_to_scene = true
+albedo_color = Color(0.9137255, 0.30588236, 0.4117647, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nbic1"]
+resource_local_to_scene = true
+size = Vector3(0.41, 0.15, 14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kjgc0"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdb18"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rjf5p"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3f56q"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aqbku"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7yus2"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u10qg"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0vkvg"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aafqb"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bt4a7"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6binj"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1ugie"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_huyyw"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m0rc7"]
+resource_local_to_scene = true
+size = Vector3(0.4, 0.82, 0.44)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uma5l"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("15_pbnxg")
+shader_parameter/drive = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_j54ye"]
+resource_local_to_scene = true
+size = Vector3(42, 0.3, 38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8mmgg"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_a212e"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_151iy"]
+resource_local_to_scene = true
+albedo_color = Color(0.9137255, 0.30588236, 0.4117647, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_q81hr"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ok8n6"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8745098, 0.60784316, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fugod"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3dwu2"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_skhft"]
+resource_local_to_scene = true
+top_radius = 0.86
+bottom_radius = 0.86
+height = 0.15
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jv55b"]
+resource_local_to_scene = true
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_f64b0"]
+resource_local_to_scene = true
+size = Vector3(1.14, 0.11, 0.16)
+
+[sub_resource type="Environment" id="Environment_kh0vg"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.5137255, 0.7921569, 0.73333335, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.9607843, 0.9372549, 1)
+ambient_light_energy = 0.48
+
+[node name="Main" type="Node3D" unique_id=773438692 node_paths=PackedStringArray("world", "review")]
+script = ExtResource("1_aqrv7")
+world = NodePath("World")
+review = NodePath("Review")
+defaults = ExtResource("2_q3agw")
+combat = ExtResource("3_u0hxb")
+encounters = ExtResource("4_3yg5w")
+survival_rules = ExtResource("5_syknm")
+responsive_framing = false
+
+[node name="GameplayCamera" type="Camera3D" parent="." unique_id=1028283851]
+transform = Transform3D(0.22797753, 0.33157903, -0.915468, 0, 0.94022757, 0.34054688, 0.97366637, -0.07763704, 0.21435076, -81.210144, 31.259863, 18.834082)
+h_offset = 0.12
+v_offset = -0.07
+projection = 1
+current = true
+size = 10.8
+
+[node name="World" type="Node3D" parent="." unique_id=1028407341 node_paths=PackedStringArray("environment", "simulation", "population", "bat", "effects")]
+script = ExtResource("6_kltqv")
+environment = NodePath("CandyFactory")
+simulation = NodePath("Simulation")
+population = NodePath("Simulation/Population")
+bat = NodePath("Simulation/Bat")
+effects = NodePath("Simulation/Effects")
+
+[node name="CandyFactory" type="Node3D" parent="World" unique_id=1405806427 node_paths=PackedStringArray("deck", "render", "factory_light", "sky_node")]
+script = ExtResource("7_lkjse")
+deck = NodePath("Conveyor")
+render = NodePath("../../GameplayCamera")
+factory_light = NodePath("KeyLight")
+sky_node = NodePath("WorldEnvironment")
+
+[node name="Conveyor" type="MeshInstance3D" parent="World/CandyFactory" unique_id=1513787721 instance=ExtResource("8_gdwhw")]
+transform = Transform3D(0.97366637, 0, 0.22797753, 0, 1, 0, -0.22797753, 0, 0.97366637, 1.15, -0.030000001, -0.7)
+material_override = SubResource("ShaderMaterial_g8dgs")
+mesh = SubResource("BoxMesh_osk5t")
+
+[node name="Base" type="MeshInstance3D" parent="World/CandyFactory/Conveyor" unique_id=488522249 instance=ExtResource("10_lavo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+material_override = SubResource("StandardMaterial3D_abv7d")
+mesh = SubResource("BoxMesh_iii0s")
+
+[node name="NorthRail" parent="World/CandyFactory/Conveyor" unique_id=1829138907 instance=ExtResource("11_idkv7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, 0.14, 0)
+material_override = SubResource("StandardMaterial3D_bxjp3")
+mesh = SubResource("BoxMesh_n2lrh")
+
+[node name="Trim" parent="World/CandyFactory/Conveyor/NorthRail" index="0" groups=["conveyor_trim"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+material_override = SubResource("StandardMaterial3D_t6nsn")
+mesh = SubResource("BoxMesh_32tq6")
+
+[node name="SouthRail" parent="World/CandyFactory/Conveyor" unique_id=875325430 instance=ExtResource("11_idkv7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, 0.14, 0)
+material_override = SubResource("StandardMaterial3D_lia48")
+mesh = SubResource("BoxMesh_lmtyo")
+
+[node name="Trim" parent="World/CandyFactory/Conveyor/SouthRail" index="0" groups=["conveyor_trim"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+material_override = SubResource("StandardMaterial3D_bqgvb")
+mesh = SubResource("BoxMesh_nbic1")
+
+[node name="NorthSupport1" parent="World/CandyFactory/Conveyor" unique_id=1971475451 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, -6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport1" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_kjgc0")
+mesh = SubResource("BoxMesh_qdb18")
+
+[node name="QA_RenamedLeg" parent="World/CandyFactory/Conveyor" unique_id=813977457 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, -2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/QA_RenamedLeg" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_rjf5p")
+mesh = SubResource("BoxMesh_3f56q")
+
+[node name="NorthSupport3" parent="World/CandyFactory/Conveyor" unique_id=1005834821 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, 2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport3" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_aqbku")
+mesh = SubResource("BoxMesh_7yus2")
+
+[node name="NorthSupport4" parent="World/CandyFactory/Conveyor" unique_id=655117733 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, 6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport4" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_u10qg")
+mesh = SubResource("BoxMesh_0vkvg")
+
+[node name="SouthSupport1" parent="World/CandyFactory/Conveyor" unique_id=492228265 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, -6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport1" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_aafqb")
+mesh = SubResource("BoxMesh_bt4a7")
+
+[node name="SouthSupport2" parent="World/CandyFactory/Conveyor" unique_id=1886320239 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, -2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport2" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_6binj")
+mesh = SubResource("BoxMesh_1ugie")
+
+[node name="SouthSupport4" parent="World/CandyFactory/Conveyor" unique_id=308269269 instance=ExtResource("12_l3o3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, 6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport4" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+material_override = SubResource("StandardMaterial3D_huyyw")
+mesh = SubResource("BoxMesh_m0rc7")
+
+[node name="Floor" parent="World/CandyFactory" unique_id=979653655 instance=ExtResource("13_wro0h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -1.4000001, -0.8)
+script = ExtResource("14_dt0xf")
+
+[node name="TiledSlab" parent="World/CandyFactory/Floor" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+material_override = SubResource("ShaderMaterial_uma5l")
+mesh = SubResource("BoxMesh_j54ye")
+
+[node name="NorthVat" parent="World/CandyFactory" unique_id=1148246776 instance=ExtResource("16_vyggt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, -1.73, -4.95)
+script = ExtResource("17_l330q")
+
+[node name="Foot" parent="World/CandyFactory/NorthVat" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+material_override = SubResource("StandardMaterial3D_8mmgg")
+mesh = SubResource("CylinderMesh_a212e")
+
+[node name="LowerBody" parent="World/CandyFactory/NorthVat" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("CylinderMesh_q81hr")
+
+[node name="CreamBand" parent="World/CandyFactory/NorthVat" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+material_override = SubResource("StandardMaterial3D_ok8n6")
+mesh = SubResource("CylinderMesh_fugod")
+
+[node name="UpperBody" parent="World/CandyFactory/NorthVat" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("CylinderMesh_3dwu2")
+
+[node name="Lid" parent="World/CandyFactory/NorthVat" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+material_override = SubResource("StandardMaterial3D_ok8n6")
+mesh = SubResource("CylinderMesh_skhft")
+
+[node name="Hub" parent="World/CandyFactory/NorthVat" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.03, 0)
+material_override = SubResource("StandardMaterial3D_8mmgg")
+mesh = SubResource("CylinderMesh_jv55b")
+
+[node name="Agitator" parent="World/CandyFactory/NorthVat" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("BoxMesh_f64b0")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="World/CandyFactory" unique_id=39973201]
+transform = Transform3D(0.8480481, 0.44939703, -0.28081444, 0, 0.52991927, 0.8480481, 0.52991927, -0.7191856, 0.44939703, 0, 0, 0)
+light_color = Color(1, 0.94509804, 0.87058824, 1)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World/CandyFactory" unique_id=873346997]
+environment = SubResource("Environment_kh0vg")
+
+[node name="QA_Duplicate" parent="World/CandyFactory" unique_id=378010082 instance=ExtResource("16_vyggt")]
+transform = Transform3D(0.7547096, 0, 0.656059, 0, 1, 0, -0.656059, 0, 0.7547096, -7.4, -1.6, 1.2)
+script = ExtResource("17_l330q")
+
+[node name="Foot" parent="World/CandyFactory/QA_Duplicate" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+material_override = SubResource("StandardMaterial3D_8mmgg")
+mesh = SubResource("CylinderMesh_a212e")
+
+[node name="LowerBody" parent="World/CandyFactory/QA_Duplicate" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("CylinderMesh_q81hr")
+
+[node name="CreamBand" parent="World/CandyFactory/QA_Duplicate" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+material_override = SubResource("StandardMaterial3D_ok8n6")
+mesh = SubResource("CylinderMesh_fugod")
+
+[node name="UpperBody" parent="World/CandyFactory/QA_Duplicate" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("CylinderMesh_3dwu2")
+
+[node name="Lid" parent="World/CandyFactory/QA_Duplicate" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+material_override = SubResource("StandardMaterial3D_ok8n6")
+mesh = SubResource("CylinderMesh_skhft")
+
+[node name="Hub" parent="World/CandyFactory/QA_Duplicate" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.03, 0)
+material_override = SubResource("StandardMaterial3D_8mmgg")
+mesh = SubResource("CylinderMesh_jv55b")
+
+[node name="Agitator" parent="World/CandyFactory/QA_Duplicate" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+material_override = SubResource("StandardMaterial3D_151iy")
+mesh = SubResource("BoxMesh_f64b0")
+
+[node name="Simulation" type="Node3D" parent="World" unique_id=1756737409]
+
+[node name="Population" type="Node3D" parent="World/Simulation" unique_id=1331276063 instance=ExtResource("18_oev4t")]
+script = ExtResource("19_hdcjt")
+
+[node name="Bat" type="Node3D" parent="World/Simulation" unique_id=977490063 instance=ExtResource("20_kpk7o")]
+script = ExtResource("21_iyq6p")
+
+[node name="Effects" type="Node3D" parent="World/Simulation" unique_id=309819935 instance=ExtResource("22_urt6d")]
+script = ExtResource("23_v7bse")
+
+[node name="Decorations" type="Node3D" parent="." unique_id=1119592586]
+
+[node name="QA_New" type="Node3D" parent="Decorations" unique_id=481742562 instance=ExtResource("16_vyggt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.928, -1.53, -0.496)
+script = ExtResource("17_l330q")
+
+[node name="Review" type="CanvasLayer" parent="." unique_id=1492314559]
+process_mode = 3
+script = ExtResource("24_o2aty")
+
+[editable path="World/CandyFactory/Conveyor/NorthRail"]
+[editable path="World/CandyFactory/Conveyor/SouthRail"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport1"]
+[editable path="World/CandyFactory/Conveyor/QA_RenamedLeg"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport3"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport4"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport1"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport2"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport4"]
+[editable path="World/CandyFactory/Floor"]
+[editable path="World/CandyFactory/NorthVat"]
+[editable path="World/CandyFactory/QA_Duplicate"]

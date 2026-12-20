@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+ERROR: Main > Catalogue: Missing or empty bat_visual scene.
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/core/main.gd:110)
+       [1] run (res://tests/qa/fresh_overrides/check.gd:193)
+Fresh override QA checks=1 failures=0

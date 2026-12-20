@@ -11,14 +11,14 @@ config_version=5
 [application]
 
 config/name="PinyataGame"
-run/main_scene="res://scenes/main/Main.tscn"
+run/main_scene="res://scenes/main/MainMenu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]
 
 window/size/viewport_width=1280
-window/size/viewport_height=800
-window/size/window_width_override=1152
+window/size/viewport_height=720
+window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/aspect="expand"
 

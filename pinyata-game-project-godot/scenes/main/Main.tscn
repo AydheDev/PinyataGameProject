@@ -1,15 +1,145 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://b40e3d4lwon2s"]
 
-[ext_resource type="Script" path="res://scripts/core/main.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/configuration/defaults.tres" id="2"]
-[ext_resource type="Script" path="res://scripts/core/review.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/levels/CandyFactory.tscn" id="Level"]
 
-[node name="Main" type="Node3D"]
-script = ExtResource("1")
-defaults = ExtResource("2")
+[node name="Main" unique_id=116549387 instance=ExtResource("Level")]
 
-[node name="World" type="Node3D" parent="."]
+[node name="GameplayCamera" parent="." index="0"]
+transform = Transform3D(-4.371139e-08, 0.6427876, -0.7660445, 0, 0.7660445, 0.6427876, 1, 2.8097137e-08, -3.348487e-08, -53.498825, 44.470497, 0)
+keep_aspect = 1
+fov = 10.0
+size = 13.773
 
-[node name="Review" type="CanvasLayer" parent="."]
-process_mode = 3
-script = ExtResource("3")
+[node name="Conveyor" parent="World/CandyFactory" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6125535, 0, -0.25, 0)
+
+[node name="Base" parent="World/CandyFactory/Conveyor" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+
+[node name="NorthRail" parent="World/CandyFactory/Conveyor" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, 0.14, 0)
+
+[node name="Trim" parent="World/CandyFactory/Conveyor/NorthRail" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+
+[node name="SouthRail" parent="World/CandyFactory/Conveyor" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, 0.14, 0)
+
+[node name="Trim" parent="World/CandyFactory/Conveyor/SouthRail" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.21, 0)
+
+[node name="NorthSupport1" parent="World/CandyFactory/Conveyor" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, -6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport1" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="NorthSupport2" parent="World/CandyFactory/Conveyor" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, -2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport2" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="NorthSupport3" parent="World/CandyFactory/Conveyor" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, 2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport3" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="NorthSupport4" parent="World/CandyFactory/Conveyor" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.18, -0.95, 6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/NorthSupport4" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="SouthSupport1" parent="World/CandyFactory/Conveyor" index="7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, -6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport1" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="SouthSupport2" parent="World/CandyFactory/Conveyor" index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, -2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport2" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="SouthSupport3" parent="World/CandyFactory/Conveyor" index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, 2.25)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport3" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="SouthSupport4" parent="World/CandyFactory/Conveyor" index="10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.18, -0.95, 6.75)
+
+[node name="Leg" parent="World/CandyFactory/Conveyor/SouthSupport4" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+
+[node name="Floor" parent="World/CandyFactory" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
+
+[node name="TiledSlab" parent="World/CandyFactory/Floor" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+
+[node name="NorthVat" parent="World/CandyFactory" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, -1.73, -4.95)
+
+[node name="Foot" parent="World/CandyFactory/NorthVat" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+
+[node name="LowerBody" parent="World/CandyFactory/NorthVat" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0)
+
+[node name="CreamBand" parent="World/CandyFactory/NorthVat" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+
+[node name="UpperBody" parent="World/CandyFactory/NorthVat" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Lid" parent="World/CandyFactory/NorthVat" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="Hub" parent="World/CandyFactory/NorthVat" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.03, 0)
+
+[node name="Agitator" parent="World/CandyFactory/NorthVat" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+
+[node name="SouthVat" parent="World/CandyFactory" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, -1.73, -4.95)
+
+[node name="Foot" parent="World/CandyFactory/SouthVat" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+
+[node name="LowerBody" parent="World/CandyFactory/SouthVat" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0)
+
+[node name="CreamBand" parent="World/CandyFactory/SouthVat" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+
+[node name="UpperBody" parent="World/CandyFactory/SouthVat" index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Lid" parent="World/CandyFactory/SouthVat" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="Hub" parent="World/CandyFactory/SouthVat" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.03, 0)
+
+[node name="Agitator" parent="World/CandyFactory/SouthVat" index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, 0)
+
+[editable path="World/CandyFactory/Conveyor/NorthRail"]
+[editable path="World/CandyFactory/Conveyor/SouthRail"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport1"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport2"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport3"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport4"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport1"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport2"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport3"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport4"]
+[editable path="World/CandyFactory/Floor"]
+[editable path="World/CandyFactory/NorthVat"]
+[editable path="World/CandyFactory/SouthVat"]

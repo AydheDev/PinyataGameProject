@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PinataAssetCatalogue" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/asset_catalogue.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/entities/actor_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/catalogue/bird.tres" id="bird"]
+[ext_resource type="Resource" path="res://resources/catalogue/donkey.tres" id="donkey"]
+[ext_resource type="Resource" path="res://resources/catalogue/turtle.tres" id="turtle"]
+[ext_resource type="Resource" path="res://resources/catalogue/positive.tres" id="positive"]
+[ext_resource type="PackedScene" path="res://scenes/effects/BatVisual.tscn" id="bat"]
+[ext_resource type="PackedScene" path="res://scenes/player/Bat.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Effects.tscn" id="effects"]
+[ext_resource type="PackedScene" path="res://scenes/effects/CandyBurst.tscn" id="burst"]
+
+[resource]
+script = ExtResource("1")
+actors = Array[ExtResource("2")]([ExtResource("bird"), ExtResource("donkey"), ExtResource("turtle"), ExtResource("positive")])
+bat_visual = ExtResource("bat")
+bat_scene = ExtResource("player")
+effects_scene = ExtResource("effects")
+burst_scene = ExtResource("burst")

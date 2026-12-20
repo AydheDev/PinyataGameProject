@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/obstacle_visual.gd" id="1_pmoul"]
+[ext_resource type="Shader" path="res://shaders/prop.gdshader" id="2_u2e82"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w81l0"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_u2e82")
+shader_parameter/hazard = null
+shader_parameter/damage = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_ptmwa"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iqnvr"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.9764706, 0.8, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nol7s"]
+resource_local_to_scene = true
+albedo_color = Color(0.101960786, 0.6, 0.5882353, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fe3c0"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.75686276, 0.29411766, 1)
+roughness = 0.72
+
+[node name="ParcelVisual" type="Node3D" unique_id=1204676811 node_paths=PackedStringArray("lid", "cover")]
+script = ExtResource("1_pmoul")
+lid = NodePath("Lid")
+cover = NodePath("Lid/Cover")
+
+[node name="Lid" type="Node3D" parent="." unique_id=1154651656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Cover" type="MeshInstance3D" parent="Lid" unique_id=474827659]
+transform = Transform3D(1.05, 0, 0, 0, 0.18, 0, 0, 0, 1.05, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_w81l0")
+mesh = SubResource("BoxMesh_ptmwa")
+
+[node name="Band2" type="MeshInstance3D" parent="Lid" unique_id=442921206]
+transform = Transform3D(0.23, 0, 0, 0, 0.07, 0, 0, 0, 0.74, 0, 0.115, 0)
+material_override = SubResource("StandardMaterial3D_iqnvr")
+mesh = SubResource("BoxMesh_ptmwa")
+
+[node name="Band3" type="MeshInstance3D" parent="Lid" unique_id=366208860]
+transform = Transform3D(-1.0053619e-08, 0, 0.74, 0, 0.07, 0, -0.23, 0, -3.2346428e-08, 0, 0.115, 0)
+material_override = SubResource("StandardMaterial3D_iqnvr")
+mesh = SubResource("BoxMesh_ptmwa")
+
+[node name="Box" type="MeshInstance3D" parent="." unique_id=753902926]
+transform = Transform3D(0.94, 0, 0, 0, 0.78, 0, 0, 0, 0.94, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_nol7s")
+mesh = SubResource("BoxMesh_ptmwa")
+
+[node name="Ribbon1" type="MeshInstance3D" parent="." unique_id=689945769]
+transform = Transform3D(0.21, 0, 0, 0, 0.79, 0, 0, 0, 0.96, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_fe3c0")
+mesh = SubResource("BoxMesh_ptmwa")
+
+[node name="Ribbon2" type="MeshInstance3D" parent="." unique_id=437683137]
+transform = Transform3D(-9.1793915e-09, 0, 0.96, 0, 0.79, 0, -0.21, 0, -4.196293e-08, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_fe3c0")
+mesh = SubResource("BoxMesh_ptmwa")

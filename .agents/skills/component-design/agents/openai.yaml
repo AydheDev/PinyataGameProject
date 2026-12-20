@@ -1,0 +1,4 @@
+interface:
+  display_name: "Component Design"
+  short_description: "Keep features modular and author-controlled"
+  default_prompt: "Use $component-design to structure this feature with independent components, editable data and clear ownership."

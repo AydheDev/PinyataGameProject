@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5080
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+default (1280, 720) deck=[P: (0.0, 175.4073), S: (1280.0, 387.4667)]
+default (1920, 1080) deck=[P: (0.0, 263.1106), S: (1920.0, 615.2002)]
+crossing [[4.49999999999999, (-4.8, 6.75)]]
+crossing [[4.49999999999999, (4.8, 6.75)]]
+edited contact touch=false target=(-0.8, -1.7) result and barrel=[[(-0.799983, -1.699991), (-0.799983, -1.699991)]]
+edited contact touch=true target=(1.2, 2.1) result and barrel=[[(1.200009, 2.09998), (1.200009, 2.09998)]]
+edited contact touch=false target=(0.0, 0.0) result and barrel=[[(0.000014, 0.000012), (0.000014, 0.000012)]]
+Map QA checks=74 failures=0

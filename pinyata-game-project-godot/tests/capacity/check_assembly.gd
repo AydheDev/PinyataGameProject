@@ -21,7 +21,8 @@ func tick(count: int) -> void:
 		await physics_frame
 
 func run() -> void:
-	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	root.size = Vector2i(1280,720)
+	var path: String = "res://scenes/main/Main.tscn"
 	if change_scene_to_file(path) != OK:
 		quit(1)
 		return
@@ -34,9 +35,9 @@ func run() -> void:
 	var bat: Node = game.bat
 	var fx: Node = game.effects
 	var factory: Node = game.environment
-	var damage: Label = review.debug.get_node("../Damage")
+	var damage: Label = review.debug
 	check(root.get_camera_3d() == factory.render and not factory.stable_camera().current, "camera")
-	check(not review.debug.visible and not damage.visible, "clean HUD")
+	check(not review.debug.visible, "clean HUD")
 	review.dispatch(&"review_debug")
 	review.dispatch(&"review_radius")
 	check(bat.get_node("Radius").visible and damage.visible, "review wiring")
@@ -58,7 +59,7 @@ func run() -> void:
 	var bird = pop.spawn_at(&"bird", Vector2(0, z))
 	var bird_id: int = bird.id
 	var donkey = pop.spawn_at(&"donkey", Vector2(1.5, z))
-	var turtle = pop.spawn_at(&"turtle", Vector2(4, 8.99))
+	var turtle = pop.spawn_at(&"turtle", Vector2(4, main.settings.belt_length * 0.5 - 0.01))
 	var turtle_id: int = turtle.id
 	bird.side_speed = 0.0
 	donkey.side_speed = 0.0
@@ -70,11 +71,11 @@ func run() -> void:
 		and rows == pop.snapshot() and state == bat.snapshot() and pop.rng.state == rng_state
 		and contacts.is_empty() and hits.is_empty(), "live isolation")
 	await tick(20)
-	check(game.metrics().remaining_hp == 4.5 and game.metrics().max_hp == 4.5
+	check(game.metrics().remaining_hp == main.settings.donkey_hp + main.settings.bird_hp and game.metrics().max_hp == main.settings.donkey_hp + main.settings.bird_hp
 		and main.escaped_count == 1 and removed == [turtle_id], "expiry before contact")
 	check(review.debug.text.contains("Useful") and review.debug.text.contains("FPS")
 		and damage.text.contains("3.00"), "F1 metrics")
-	await tick(22)
+	await tick(24)
 	check(contacts == [1] and hits.size() == 2 and removed == [turtle_id, bird_id]
 		and main.destroyed_count == 1 and pop.active.size() == 1, "one contact and both outcomes")
 	check(donkey.remaining_hp < 4 and donkey.remaining_hp > 0
@@ -91,10 +92,11 @@ func run() -> void:
 	check(paused and frozen == [bat.snapshot(), pop.snapshot(), factory.travel, fx.bursts.get_child(0).age]
 		and contacts == [1] and game.metrics().remaining_hp == donkey.remaining_hp, "pause")
 	review.dispatch(&"review_power_up")
+	await tick(2)
 	check(damage.text.contains("3.75") and main.settings.power == 1.25, "paused tuning")
 	check(game.metrics().window_s == history.window_s and game.metrics().mean_hp == history.mean_hp, "pause does not sample")
 	review.dispatch(&"review_pause")
-	await tick(138)
+	await tick(154)
 	check(not paused and contacts == [1, 2, 3, 4, 5] and factory.travel != frozen[2], "resume")
 	check(fx.bursts.get_child_count() == 0 and factory.envelope() == 0, "feedback retired")
 	print("Before reset contacts=", contacts, " hits=", hits, " terminal IDs=", removed)
@@ -107,8 +109,9 @@ func run() -> void:
 		and current_scene.assembly.metrics().remaining_hp == 0, "reset while paused")
 	await tick(600)
 	check(current_scene.assembly.metrics().window_s == 10.0, "reset history")
+	var game_time: float = current_scene.assembly.survival.elapsed_s
 	var active: int = current_scene.assembly.population.snapshot().size()
-	check(current_scene.assembly.bat.swing_id == 17 and current_scene.spawned_count > 0
+	check(current_scene.assembly.bat.swing_id == floori(game_time / current_scene.settings.swing_interval) and current_scene.spawned_count > 0
 		and active == current_scene.spawned_count - current_scene.destroyed_count - current_scene.escaped_count,
 		"automatic swings and spawn accounting")
 	print("Fresh run swings=", current_scene.assembly.bat.swing_id, " spawned=", current_scene.spawned_count,

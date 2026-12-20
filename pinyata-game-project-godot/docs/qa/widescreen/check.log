@@ -1,0 +1,30 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5080
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+  H guide outward extent beyond right edge px=44.3458251953125 boosted=102.207641601563
+default window=(1280, 720) viewport=(1280.0, 720.0) deck=[P: (120.9737, 123.0287), S: (1038.053, 475.2324)] rails=[P: (101.2891, 103.4984), S: (1077.422, 536.0444)] width_pct=81.0978603363037 area_pct=53.5282321506076 sides=(120.9737, 120.9738) rail_sides=(101.2891, 101.2892) shake_px=11.5336275100708 error_m=0.00000047683716
+tuning=86084ccebde94f15 crossing_s=4.5
+  H guide outward extent beyond right edge px=41.6856689453125 boosted=87.1473388671875
+resize window=(992, 620) viewport=(992.0, 620.0) deck=[P: (88.20462, 103.9924), S: (815.5908, 405.3979)] rails=[P: (72.73862, 87.8237), S: (846.5228, 454.3571)] width_pct=82.2168165637601 area_pct=53.758906941012 sides=(88.20462, 88.20459) rail_sides=(72.73862, 72.73853) shake_px=9.06203365325928 error_m=0.00000764428114
+  model bird projected=(90.09921, 100.4663)
+  model donkey projected=(148.7371, 123.6818)
+  model turtle projected=(153.6541, 129.0302)
+  H guide outward extent beyond right edge px=44.3458251953125 boosted=102.207641601563
+resize window=(1280, 720) viewport=(1280.0, 720.0) deck=[P: (120.9737, 123.0287), S: (1038.053, 475.2324)] rails=[P: (101.2891, 103.4984), S: (1077.422, 536.0444)] width_pct=81.0978603363037 area_pct=53.5282321506076 sides=(120.9737, 120.9738) rail_sides=(101.2891, 101.2892) shake_px=11.5336275100708 error_m=0.00000047683716
+  model bird projected=(114.6749, 125.3764)
+  model donkey projected=(189.3068, 158.6987)
+  model turtle projected=(195.565, 158.8888)
+  H guide outward extent beyond right edge px=80.68212890625 boosted=168.67236328125
+resize window=(1920, 1080) viewport=(1920.0, 1080.0) deck=[P: (170.7186, 187.089), S: (1578.563, 722.6846)] rails=[P: (140.7844, 157.3898), S: (1638.431, 815.1602)] width_pct=82.2168159484863 area_pct=55.0155767746914 sides=(170.7186, 170.7186) rail_sides=(140.7844, 140.7844) shake_px=17.5394058227539 error_m=0.00000762939453
+  model bird projected=(174.3856, 190.6594)
+  model donkey projected=(287.8783, 241.3322)
+  model turtle projected=(297.395, 241.622)
+  H guide outward extent beyond right edge px=16.3885192871094 boosted=34.2615661621094
+resize window=(390, 844) viewport=(390.0, 844.0) deck=[P: (34.67722, 306.7076), S: (320.6456, 230.5846)] rails=[P: (28.59683, 298.6732), S: (332.8063, 251.5315)] width_pct=82.2168203500601 area_pct=22.4620055596063 sides=(34.67722, 34.67719) rail_sides=(28.59683, 28.59683) shake_px=3.5627703666687 error_m=0.00000384438408
+contact_marker_error_m=[0.0, 0.0, 0.0] bat_target=(2.0, 2.999999) impact=(2.0, 2.999999)
+live_transit=[4.49999999999998] moving bird clipped meshes=0
+bat lifted at (-6.0, -6.75) conservative out-of-canvas bounds ticks=0/40
+bat lifted at (6.0, 6.75) conservative out-of-canvas bounds ticks=40/40
+checks=332 failures=0

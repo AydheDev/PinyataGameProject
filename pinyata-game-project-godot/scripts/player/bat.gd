@@ -1,7 +1,20 @@
 ﻿extends Node3D
 
+const Catalogue = preload("res://scripts/entities/asset_catalogue.gd")
+@export var catalogue: Catalogue
+@export var grip: Node3D
+@export var visual: Node3D
+@export var radius_guide: Node3D
+## Optional compatibility mirror. Move ImpactAnchor on the visual to edit contact.
+@export var contact_probe: Marker3D
+@export_storage var preview_scene: PackedScene
+var impact_anchor: Marker3D
+var _grip_rest: Transform3D
+var _rest_saved := false
+var _contact_offset := Vector3.ZERO
+
 signal strike_contact(swing_id: int, center: Vector2, profile: Dictionary)
-@export var combat: Resource = preload("res://resources/configuration/combat.tres")
+var combat: Resource = preload("res://resources/configuration/combat.tres")
 
 signal late_tap(swing_id: int, age_s: float)
 signal window_closed(swing_id: int)
@@ -20,11 +33,56 @@ var velocity := Vector2.ZERO
 var elapsed := 0.0
 var swing_id := 0
 
-func setup(owner_main: Node) -> void:
+func binding_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if grip == null or grip.get_parent() != self:
+		errors.append("Bat needs a direct Grip child assigned.")
+	if visual == null or visual.get_parent() != grip:
+		errors.append("Bat needs a preview visual directly under its grip.")
+	return errors
+
+func setup(owner_main: Node) -> bool:
+	impact_anchor = null
+	var errors := binding_errors()
+	if not errors.is_empty():
+		push_error(" ".join(errors))
+		return false
+	if catalogue != null and catalogue.bat_visual != preview_scene:
+		if catalogue.bat_visual == null or not catalogue.bat_visual.can_instantiate():
+			push_error("Bat needs a bat_visual scene.")
+			return false
+		var replacement := catalogue.bat_visual.instantiate()
+		if not replacement is Node3D or not replacement.get_node_or_null("ImpactAnchor") is Marker3D:
+			push_error("Bat visual needs a Node3D root and an ImpactAnchor Marker3D.")
+			if replacement != null:
+				replacement.free()
+			return false
+		grip.remove_child(visual)
+		visual.queue_free()
+		visual = replacement
+		visual.name = "BatVisual"
+		grip.add_child(visual)
+		preview_scene = catalogue.bat_visual
+	impact_anchor = visual.get_node_or_null("ImpactAnchor") as Marker3D
+	if impact_anchor == null:
+		push_error("Bat visual needs an ImpactAnchor Marker3D.")
+		return false
+	if not _rest_saved:
+		_grip_rest = grip.transform
+		_rest_saved = true
+	# Compatibility for older review probes. Only the visual defines the contact.
+	if contact_probe != null:
+		contact_probe.transform = visual.transform * impact_anchor.transform
+	_contact_offset = _grip_rest * (visual.transform * impact_anchor.position)
+	if radius_guide != null:
+		radius_guide.position.x = _contact_offset.x
+		radius_guide.position.z = _contact_offset.z
 	main = owner_main
 	combat = combat.duplicate()
 	set_radius_visible(main.radius_visible)
 	_pose(0.0)
+	target = _rest_center()
+	return true
 
 # Temporary compatibility with the Lead's existing control trial callbacks.
 func set_mode(value: StringName) -> bool:
@@ -111,10 +169,12 @@ func _update_radius() -> void:
 	var radius := _radius()
 	if survival != null:
 		radius *= survival.effective_stats(mode).radius
-	$Radius.scale = Vector3(radius, 1, radius)
+	if radius_guide != null:
+		radius_guide.scale = Vector3(radius, 1, radius)
 
 func set_radius_visible(enabled: bool) -> void:
-	$Radius.visible = enabled
+	if radius_guide != null:
+		radius_guide.visible = enabled
 
 func set_target(point: Vector2) -> void:
 	target = point.clamp(-_limits(), _limits())
@@ -122,8 +182,12 @@ func set_target(point: Vector2) -> void:
 func _limits() -> Vector2:
 	return Vector2(main.settings.belt_width, main.settings.belt_length) * 0.5
 
+func _rest_center() -> Vector2:
+	var point := transform * _contact_offset
+	return Vector2(point.x, point.z)
+
 func snapshot() -> Dictionary:
-	return {"position": Vector2(position.x, position.z), "velocity": velocity, "target": target,
+	return {"position": _rest_center(), "velocity": velocity, "target": target,
 		"limits": _limits(), "next_impact_s": maxf(0, main.settings.swing_interval - elapsed),
 		"interval_s": main.settings.swing_interval, "tracking_s": main.settings.tracking_response,
 		"phase": clampf(elapsed / main.settings.swing_interval, 0, 1),
@@ -155,7 +219,8 @@ static func predict(state: Dictionary, aim: Vector2, seconds: float) -> Dictiona
 
 func _move(dt: float) -> void:
 	var state := predict(snapshot(), target, dt)
-	position = Vector3(state.position.x, 0, state.position.y)
+	var offset := basis * _contact_offset
+	position = Vector3(state.position.x - offset.x, position.y, state.position.y - offset.z)
 	velocity = state.velocity
 
 # Time of a future contact relative to this snapshot; index zero is the next swing.
@@ -163,6 +228,8 @@ static func contact_time(state: Dictionary, index: int) -> float:
 	return state.next_impact_s + index * state.interval_s
 
 func advance(delta: float) -> void:
+	if impact_anchor == null:
+		return
 	if survival != null and (survival.game_over or survival.waiting_for_choice()):
 		return
 	var state := snapshot()
@@ -178,7 +245,8 @@ func advance(delta: float) -> void:
 		previous = minf(delta, due)
 		_pose(0.0)
 		swing_id += 1
-		var barrel: Vector3 = $Grip/Contact.global_position
+		# Evaluate contact in the same local space as movement and the targets.
+		var barrel := transform * (grip.transform * (visual.transform * impact_anchor.position))
 		elapsed = 0.0
 		var center := Vector2(barrel.x, barrel.z)
 		last_contact = {"swing_id": swing_id, "center": center, "mode": mode,
@@ -216,5 +284,4 @@ func _pose(phase: float) -> void:
 		# Mirrored log curve keeps accelerating right up to the hard stop.
 		var t := (phase - 0.73) / 0.27
 		lift = log(1.0 + 2.5 * (1.0 - t)) / log(3.5)
-	$Grip.position = Vector3(0, 0.72, 2.15)
-	$Grip.basis = Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT) * Basis(Vector3.BACK, PI * 0.5 - 1.34 * lift)
+	grip.transform = _grip_rest * Transform3D(Basis(Vector3.BACK, -1.34 * lift), Vector3.ZERO)

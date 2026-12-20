@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/main.gd" id="Main"]
+[ext_resource type="Resource" path="res://resources/catalogue/default.tres" id="Catalogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/m03/FlowHUD.tscn" id="Flow"]
+[ext_resource type="PackedScene" path="res://scenes/ui/m03/PerkPicker.tscn" id="Picker"]
+[ext_resource type="Resource" path="res://resources/configuration/defaults.tres" id="Defaults"]
+[ext_resource type="Script" path="res://scripts/core/review.gd" id="Review"]
+[ext_resource type="Script" path="res://scripts/integration/assembly.gd" id="Assembly"]
+[ext_resource type="Script" path="res://scripts/environment/factory.gd" id="Map"]
+[ext_resource type="PackedScene" path="res://scenes/entities/Population.tscn" id="Population"]
+[ext_resource type="PackedScene" path="res://scenes/player/Bat.tscn" id="Bat"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Effects.tscn" id="Effects"]
+[ext_resource type="Resource" path="res://resources/configuration/combat.tres" id="Combat"]
+[ext_resource type="Resource" path="res://resources/configuration/encounter_schedule.tres" id="Encounters"]
+[ext_resource type="Resource" path="res://resources/configuration/survival.tres" id="Survival"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/MovingDeck.tscn" id="Deck"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorBase.tscn" id="Base"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorRail.tscn" id="Rail"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/ConveyorSupport.tscn" id="Support"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/FactoryFloor.tscn" id="Floor"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/MixerVat.tscn" id="Vat"]
+
+[sub_resource type="Environment" id="Sky"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.5137255, 0.7921569, 0.73333335, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.9607843, 0.9372549, 1)
+ambient_light_energy = 0.48
+
+[node name="Main" type="Node3D" node_paths=PackedStringArray("world", "review")]
+script = ExtResource("Main")
+world = NodePath("World")
+review = NodePath("Review")
+catalogue = ExtResource("Catalogue")
+defaults = ExtResource("Defaults")
+combat = ExtResource("Combat")
+encounters = ExtResource("Encounters")
+survival_rules = ExtResource("Survival")
+
+[node name="GameplayCamera" type="Camera3D" parent="."]
+transform = Transform3D(0, 0.340546875, -0.94022754, 0, 0.94022754, 0.340546875, 1, 0, 0, -84.587648, 30.739863, 0)
+projection = 1
+current = true
+keep_aspect = 0
+size = 13.5
+
+[node name="World" type="Node3D" parent="." node_paths=PackedStringArray("environment", "simulation", "population", "bat", "effects")]
+script = ExtResource("Assembly")
+environment = NodePath("CandyFactory")
+simulation = NodePath("Simulation")
+population = NodePath("Simulation/Population")
+bat = NodePath("Simulation/Bat")
+effects = NodePath("Simulation/Effects")
+
+[node name="CandyFactory" type="Node3D" parent="World" node_paths=PackedStringArray("deck", "render", "factory_light", "sky_node")]
+script = ExtResource("Map")
+deck = NodePath("Conveyor")
+render = NodePath("../../GameplayCamera")
+factory_light = NodePath("KeyLight")
+sky_node = NodePath("WorldEnvironment")
+
+[node name="Conveyor" parent="World/CandyFactory" instance=ExtResource("Deck")]
+position = Vector3(0, -0.25, 0)
+
+[node name="Base" parent="World/CandyFactory/Conveyor" instance=ExtResource("Base")]
+position = Vector3(0, -0.21, 0)
+
+[node name="NorthRail" parent="World/CandyFactory/Conveyor" instance=ExtResource("Rail")]
+position = Vector3(-6.18, 0.14, 0)
+
+[node name="SouthRail" parent="World/CandyFactory/Conveyor" instance=ExtResource("Rail")]
+position = Vector3(6.18, 0.14, 0)
+
+[node name="NorthSupport1" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(-6.18, -0.95, -6.75)
+
+[node name="NorthSupport2" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(-6.18, -0.95, -2.25)
+
+[node name="NorthSupport3" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(-6.18, -0.95, 2.25)
+
+[node name="NorthSupport4" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(-6.18, -0.95, 6.75)
+
+[node name="SouthSupport1" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(6.18, -0.95, -6.75)
+
+[node name="SouthSupport2" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(6.18, -0.95, -2.25)
+
+[node name="SouthSupport3" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(6.18, -0.95, 2.25)
+
+[node name="SouthSupport4" parent="World/CandyFactory/Conveyor" instance=ExtResource("Support")]
+position = Vector3(6.18, -0.95, 6.75)
+
+[node name="Floor" parent="World/CandyFactory" instance=ExtResource("Floor")]
+position = Vector3(0, -1.2, 0)
+
+[node name="NorthVat" parent="World/CandyFactory" instance=ExtResource("Vat")]
+position = Vector3(-8.4, -1.73, -4.95)
+
+[node name="SouthVat" parent="World/CandyFactory" instance=ExtResource("Vat")]
+position = Vector3(8.4, -1.73, -4.95)
+phase_offset_radians = 3.141592653589793
+
+[node name="KeyLight" type="DirectionalLight3D" parent="World/CandyFactory"]
+transform = Transform3D(0.8480481, 0.44939703, -0.28081444, 0, 0.52991927, 0.8480481, 0.52991927, -0.7191856, 0.44939703, 0, 0, 0)
+light_color = Color(1, 0.94509804, 0.87058824, 1)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World/CandyFactory"]
+environment = SubResource("Sky")
+
+[node name="Simulation" type="Node3D" parent="World"]
+
+[node name="Population" parent="World/Simulation" instance=ExtResource("Population")]
+
+[node name="Bat" parent="World/Simulation" instance=ExtResource("Bat")]
+
+[node name="Effects" parent="World/Simulation" instance=ExtResource("Effects")]
+
+[node name="Decorations" type="Node3D" parent="."]
+
+[node name="Review" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("Review")
+flow_scene = ExtResource("Flow")
+picker_scene = ExtResource("Picker")
+
+[editable path="World/CandyFactory/Conveyor/NorthRail"]
+[editable path="World/CandyFactory/Conveyor/SouthRail"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport1"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport2"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport3"]
+[editable path="World/CandyFactory/Conveyor/NorthSupport4"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport1"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport2"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport3"]
+[editable path="World/CandyFactory/Conveyor/SouthSupport4"]
+[editable path="World/CandyFactory/Floor"]
+[editable path="World/CandyFactory/NorthVat"]
+[editable path="World/CandyFactory/SouthVat"]

@@ -4,14 +4,17 @@
 @export_range(0, 2147483647) var run_seed := 723
 
 @export_group("Conveyor")
+## Back-to-front depth across the belt in metres.
 @export_range(1, 50) var belt_width := 12.0
+## Left-to-right travel distance in metres. Divide by belt speed for transit time.
 @export_range(1, 80) var belt_length := 18.0
 @export_range(0.25, 12) var belt_speed := 2.45
 @export_range(0.1, 4) var spawn_interval := 0.72
+@export_range(0, 1) var cluster_chance := 0.55
+@export_subgroup("Fallback weights (use Encounters for normal play)")
 @export_range(0, 100) var bird_weight := 40
 @export_range(0, 100) var donkey_weight := 47
 @export_range(0, 100) var turtle_weight := 13
-@export_range(0, 1) var cluster_chance := 0.55
 
 @export_group("Bat")
 @export_range(0.05, 3, 0.001) var swing_interval := 0.65 / 1.15
@@ -22,9 +25,10 @@
 @export_range(0.25, 10) var power := 1.0
 
 @export_group("Piñatas")
-@export_range(0.01, 100) var bird_hp := 0.5
-@export_range(0.01, 100) var donkey_hp := 4.0
-@export_range(0.01, 100) var turtle_hp := 6.0
+# Historical standalone fixtures only. Gameplay reads Catalogue > Actors.
+@export_storage var bird_hp := 0.5
+@export_storage var donkey_hp := 4.0
+@export_storage var turtle_hp := 6.0
 @export_range(0, 1) var spawn_health_exponent := 0.5
 
 @export_group("Feedback")

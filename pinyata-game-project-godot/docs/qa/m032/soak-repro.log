@@ -1,0 +1,133 @@
+Accessibility: AccessKit driver loaded.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+TextServer: Added interface "Dummy" (dummy)
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)" (advanced)
+Windows.UI.Notifications.ToastNotificationManager initialized for AppID 'Godot.PinyataGame.0'.
+Native OpenGL API detected: 3.3: NVIDIA - NVIDIA GeForce RTX 5080
+NVAPI: Init OK!
+NVAPI: Profile not found, creating...
+NVAPI: Application not found in profile, creating...
+NVAPI: Error creating application: NVAPI_EXECUTABLE_ALREADY_IN_USE(code -167)
+Accessibility: window 0 adapter created.
+SDL: Joystick Keychron K2 HE connected
+SDL: Init OK!
+Using "winink" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: 6797750d6080c3da5c9b517a1b81610269d7bdb33736f171cc53e2dcc8e8dc82
+Shader 'SkeletonShaderGLES3' SHA256: dbd34edbb1d467c3f0c1514f14d71a86dc44525236d656f14dea2983a2c0ce75
+Shader 'ParticlesShaderGLES3' SHA256: 6ad36eb98fefa9976d038e552bd18c832e95133aff34c78d7b7f03e51c3dae56
+Shader 'ParticlesCopyShaderGLES3' SHA256: e442e7d1e67a603b69087ea28e87585af58fc16b20fe9c411cacf004554d4b21
+Shader 'CopyShaderGLES3' SHA256: 230d51a5d16fe8032b89585aacad0f7115a4a26adb72da136aa35b7fc9a7bc8a
+Shader 'CubemapFilterShaderGLES3' SHA256: e7f77f22c71b3eb36e18186b40b6bdac1818772497b5c4c061f96943aed03447
+Shader 'GlowShaderGLES3' SHA256: 020c1c6198a1427b189299d0b5cb926e43084ec8169c06b96b73bdcebc3a83c3
+Shader 'PostShaderGLES3' SHA256: ef369b56ff02fbd6282f58fad26df5ce101dc2703c63d434a487b13a6f4e7bf9
+Shader 'FeedShaderGLES3' SHA256: 173291e72db60904a09bea20612f0fa266262775cfbda139c45341d51fb4dd0e
+Shader 'CanvasShaderGLES3' SHA256: 3c82c935938dba04b4c4b893ab4eee8bc168b96bc8217ccd065e9847f3b3ac3e
+Shader 'CanvasOcclusionShaderGLES3' SHA256: a4b27d1f63a5ae1cdcf703812d656ef999cdff124977b9a1a4b8c37a516e4509
+Shader 'SceneShaderGLES3' SHA256: 873aac0c8d1d5c7a120c3aa3bba639321e7fce7c8b79fe17f8fc0038fcebbda8
+Shader 'SkyShaderGLES3' SHA256: 5eb7add9c682e1e5efd4007fbfb66141adcc32b163b68d92e7575cbaf542c9a9
+Shader 'TexBlitShaderGLES3' SHA256: 8b5bdeb9297ee125c527c223978f70225272e974578b6f3ca4e81926da1f05a8
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5080
+WASAPI: Activated output_device using IAudioClient3 interface
+WASAPI: wFormatTag = 65534
+WASAPI: nChannels = 8
+WASAPI: nSamplesPerSec = 96000
+WASAPI: nAvgBytesPerSec = 3072000
+WASAPI: nBlockAlign = 32
+WASAPI: wBitsPerSample = 32
+WASAPI: cbSize = 22
+WASAPI: mix_rate = 96000
+WASAPI: fundamental_period_frames = 1
+WASAPI: min_period_frames = 192
+WASAPI: max_period_frames = 960
+WASAPI: selected a period frame size of 960
+WASAPI: detected 8 channels
+WASAPI: audio buffer frames: 960 calculated latency: 10ms
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)" (advanced).
+TextureStreaming settings: enabled=0, budget_mb=512, min_lod=0, max_lod=3
+CORE API HASH: 1042805133
+EDITOR API HASH: 4070343878
+Loading resource: res://tests/qa/m032/soak.gd remapped: res://tests/qa/m032/soak.gd
+Loading resource: res://scenes/main/Main.tscn remapped: res://scenes/main/Main.tscn
+Loading resource: res://scripts/core/main.gd remapped: res://scripts/core/main.gd
+Loading resource: res://scenes/environment/Environment.tscn remapped: res://scenes/environment/Environment.tscn
+Loading resource: res://scripts/environment/factory.gd remapped: res://scripts/environment/factory.gd
+Loading resource: res://shaders/conveyor.gdshader remapped: res://shaders/conveyor.gdshader
+Completed load for: 'res://shaders/conveyor.gdshader' remapped 'res://shaders/conveyor.gdshader' at thread -1
+Loading resource: res://shaders/tile.gdshader remapped: res://shaders/tile.gdshader
+Completed load for: 'res://shaders/tile.gdshader' remapped 'res://shaders/tile.gdshader' at thread -1
+Completed load for: 'res://scripts/environment/factory.gd' remapped 'res://scripts/environment/factory.gd' at thread -1
+Completed load for: 'res://scenes/environment/Environment.tscn' remapped 'res://scenes/environment/Environment.tscn' at thread -1
+Loading resource: res://scenes/entities/Population.tscn remapped: res://scenes/entities/Population.tscn
+Loading resource: res://scripts/entities/population.gd remapped: res://scripts/entities/population.gd
+Loading resource: res://scenes/entities/Pinata.tscn remapped: res://scenes/entities/Pinata.tscn
+Loading resource: res://scripts/entities/pinata.gd remapped: res://scripts/entities/pinata.gd
+Loading resource: res://resources/configuration/combat.tres remapped: res://resources/configuration/combat.tres
+Loading resource: res://scripts/entities/combat_tuning.gd remapped: res://scripts/entities/combat_tuning.gd
+Completed load for: 'res://scripts/entities/combat_tuning.gd' remapped 'res://scripts/entities/combat_tuning.gd' at thread -1
+Completed load for: 'res://resources/configuration/combat.tres' remapped 'res://resources/configuration/combat.tres' at thread -1
+Completed load for: 'res://scripts/entities/pinata.gd' remapped 'res://scripts/entities/pinata.gd' at thread -1
+Loading resource: res://scenes/effects/AnimalVisual.tscn remapped: res://scenes/effects/AnimalVisual.tscn
+Loading resource: res://scripts/effects/animal_visual.gd remapped: res://scripts/effects/animal_visual.gd
+Loading resource: res://shaders/fringe.gdshader remapped: res://shaders/fringe.gdshader
+Completed load for: 'res://shaders/fringe.gdshader' remapped 'res://shaders/fringe.gdshader' at thread -1
+Loading resource: res://shaders/cardboard.gdshader remapped: res://shaders/cardboard.gdshader
+Completed load for: 'res://shaders/cardboard.gdshader' remapped 'res://shaders/cardboard.gdshader' at thread -1
+Completed load for: 'res://scripts/effects/animal_visual.gd' remapped 'res://scripts/effects/animal_visual.gd' at thread -1
+Completed load for: 'res://scenes/effects/AnimalVisual.tscn' remapped 'res://scenes/effects/AnimalVisual.tscn' at thread -1
+Completed load for: 'res://scenes/entities/Pinata.tscn' remapped 'res://scenes/entities/Pinata.tscn' at thread -1
+Loading resource: res://scenes/entities/Obstacle.tscn remapped: res://scenes/entities/Obstacle.tscn
+Loading resource: res://scripts/entities/obstacle_visual.gd remapped: res://scripts/entities/obstacle_visual.gd
+Loading resource: res://shaders/prop.gdshader remapped: res://shaders/prop.gdshader
+Completed load for: 'res://shaders/prop.gdshader' remapped 'res://shaders/prop.gdshader' at thread -1
+Completed load for: 'res://scripts/entities/obstacle_visual.gd' remapped 'res://scripts/entities/obstacle_visual.gd' at thread -1
+Completed load for: 'res://scenes/entities/Obstacle.tscn' remapped 'res://scenes/entities/Obstacle.tscn' at thread -1
+Loading resource: res://resources/configuration/encounter_schedule.tres remapped: res://resources/configuration/encounter_schedule.tres
+Loading resource: res://scripts/entities/encounter_schedule.gd remapped: res://scripts/entities/encounter_schedule.gd
+Completed load for: 'res://scripts/entities/encounter_schedule.gd' remapped 'res://scripts/entities/encounter_schedule.gd' at thread -1
+Completed load for: 'res://resources/configuration/encounter_schedule.tres' remapped 'res://resources/configuration/encounter_schedule.tres' at thread -1
+Completed load for: 'res://scripts/entities/population.gd' remapped 'res://scripts/entities/population.gd' at thread -1
+Completed load for: 'res://scenes/entities/Population.tscn' remapped 'res://scenes/entities/Population.tscn' at thread -1
+Loading resource: res://scenes/player/Bat.tscn remapped: res://scenes/player/Bat.tscn
+Loading resource: res://scripts/player/bat.gd remapped: res://scripts/player/bat.gd
+Completed load for: 'res://scripts/player/bat.gd' remapped 'res://scripts/player/bat.gd' at thread -1
+Loading resource: res://scenes/effects/BatVisual.tscn remapped: res://scenes/effects/BatVisual.tscn
+Loading resource: res://scripts/effects/bat_visual.gd remapped: res://scripts/effects/bat_visual.gd
+Completed load for: 'res://scripts/effects/bat_visual.gd' remapped 'res://scripts/effects/bat_visual.gd' at thread -1
+Completed load for: 'res://scenes/effects/BatVisual.tscn' remapped 'res://scenes/effects/BatVisual.tscn' at thread -1
+Completed load for: 'res://scenes/player/Bat.tscn' remapped 'res://scenes/player/Bat.tscn' at thread -1
+Loading resource: res://scenes/effects/Effects.tscn remapped: res://scenes/effects/Effects.tscn
+Loading resource: res://scripts/effects/effects.gd remapped: res://scripts/effects/effects.gd
+Completed load for: 'res://scripts/effects/effects.gd' remapped 'res://scripts/effects/effects.gd' at thread -1
+Completed load for: 'res://scenes/effects/Effects.tscn' remapped 'res://scenes/effects/Effects.tscn' at thread -1
+Loading resource: res://resources/configuration/survival.tres remapped: res://resources/configuration/survival.tres
+Loading resource: res://scripts/systems/survival_settings.gd remapped: res://scripts/systems/survival_settings.gd
+Loading resource: res://resources/configuration/progression.tres remapped: res://resources/configuration/progression.tres
+Loading resource: res://scripts/systems/progression_settings.gd remapped: res://scripts/systems/progression_settings.gd
+Completed load for: 'res://scripts/systems/progression_settings.gd' remapped 'res://scripts/systems/progression_settings.gd' at thread -1
+Loading resource: res://scripts/systems/perk.gd remapped: res://scripts/systems/perk.gd
+Completed load for: 'res://scripts/systems/perk.gd' remapped 'res://scripts/systems/perk.gd' at thread -1
+Completed load for: 'res://resources/configuration/progression.tres' remapped 'res://resources/configuration/progression.tres' at thread -1
+Completed load for: 'res://scripts/systems/survival_settings.gd' remapped 'res://scripts/systems/survival_settings.gd' at thread -1
+Completed load for: 'res://resources/configuration/survival.tres' remapped 'res://resources/configuration/survival.tres' at thread -1
+Completed load for: 'res://scripts/core/main.gd' remapped 'res://scripts/core/main.gd' at thread -1
+Loading resource: res://resources/configuration/defaults.tres remapped: res://resources/configuration/defaults.tres
+Completed load for: 'res://resources/configuration/defaults.tres' remapped 'res://resources/configuration/defaults.tres' at thread -1
+Loading resource: res://scripts/core/review.gd remapped: res://scripts/core/review.gd
+Loading resource: res://scenes/ui/m03/FlowHUD.tscn remapped: res://scenes/ui/m03/FlowHUD.tscn
+Loading resource: res://scripts/ui/m03/flow_hud.gd remapped: res://scripts/ui/m03/flow_hud.gd
+Completed load for: 'res://scripts/ui/m03/flow_hud.gd' remapped 'res://scripts/ui/m03/flow_hud.gd' at thread -1
+Completed load for: 'res://scenes/ui/m03/FlowHUD.tscn' remapped 'res://scenes/ui/m03/FlowHUD.tscn' at thread -1
+Loading resource: res://scenes/ui/m03/PerkPicker.tscn remapped: res://scenes/ui/m03/PerkPicker.tscn
+Loading resource: res://scripts/ui/m03/perk_picker.gd remapped: res://scripts/ui/m03/perk_picker.gd
+Completed load for: 'res://scripts/ui/m03/perk_picker.gd' remapped 'res://scripts/ui/m03/perk_picker.gd' at thread -1
+Completed load for: 'res://scenes/ui/m03/PerkPicker.tscn' remapped 'res://scenes/ui/m03/PerkPicker.tscn' at thread -1
+Completed load for: 'res://scripts/core/review.gd' remapped 'res://scripts/core/review.gd' at thread -1
+Completed load for: 'res://scenes/main/Main.tscn' remapped 'res://scenes/main/Main.tscn' at thread -1
+Completed load for: 'res://tests/qa/m032/soak.gd' remapped 'res://tests/qa/m032/soak.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+Loaded builtin CA certificates
+ms=164 fps=1.0 nodes=145 active_s=0.01666666666667 swings=0 history=Recording reloads=0
+wall_ms=12002 reloads=2 last_active=22.15 errors=0

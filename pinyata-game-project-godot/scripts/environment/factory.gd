@@ -1,122 +1,125 @@
 extends Node3D
+## Binds a saved map once at launch. Simulation coordinates are metres on
+## the deck's top face, with +Z pointing from the entrance to the exit.
 
+const AimProjection = preload("res://scripts/environment/aim_projection.gd")
 const Settings = preload("res://scripts/core/settings.gd")
+const Mixer = preload("res://scenes/environment/components/scenery/mixer_vat.gd")
+const Floor = preload("res://scenes/environment/components/scenery/factory_floor.gd")
+
+@export_group("Map")
+@export var deck: MeshInstance3D
+## Fixed distance from either end of the physical mesh to the play boundary.
+@export_range(0, 2, 0.01, "suffix:m") var end_margin := 0.25
+@export var render: Camera3D
+@export var factory_light: DirectionalLight3D
+@export var sky_node: WorldEnvironment
+
+@export_group("Shake")
+@export_range(0, 0.1) var beat_m := 0.021
+@export_range(0, 0.1) var useful_m := 0.009
+@export_range(0, 0.1) var kill_m := 0.018
+
 var settings: Settings
-var surface := ShaderMaterial.new()
-var render: Camera3D
-var stable: Camera3D
+var surface: ShaderMaterial
+var stable: AimProjection
+var belt_transform := Transform3D.IDENTITY
 var usable_bounds: Rect2
 var spawn_plane: Plane
 var exit_plane: Plane
 var travel := 0.0
 var remaining := 0.0
 var amplitude := 0.0
-@export_range(0, 0.1) var beat_m := 0.021
-@export_range(0, 0.1) var useful_m := 0.009
-@export_range(0, 0.1) var kill_m := 0.018
 var external_feedback := false
 var phase := 0.0
 var drive_mix := 0.0
-var factory_light: DirectionalLight3D
 var factory_sky: Environment
-var tile := ShaderMaterial.new()
-var agitators: Array[MeshInstance3D] = []
-var enamel: StandardMaterial3D
+var mixers: Array[Mixer] = []
+var floors: Array[Floor] = []
+var trim_colors: Dictionary[StandardMaterial3D, Color] = {}
 
-func setup(main: Node) -> void:
+func setup(main: Node, use_balance_size := false) -> bool:
+	if deck == null or not deck.mesh is BoxMesh:
+		push_error("Map requires a Deck reference with a BoxMesh. Assign the moving surface on the map node.")
+		return false
+	if render == null:
+		push_error("Map requires a Render camera. Assign the level's Camera3D on the map node.")
+		return false
 	settings = main.settings
-	var w := settings.belt_width
-	var l := settings.belt_length
-	usable_bounds = Rect2(-w/2,-l/2,w,l)
-	spawn_plane = Plane(Vector3.BACK,-l/2)
-	exit_plane = Plane(Vector3.BACK,l/2)
-	surface.shader = preload("res://shaders/conveyor.gdshader")
-	box(Vector3(0,-0.25,0),Vector3(w,0.5,l),surface)
-	var cream := paint("ffdf9b")
-	enamel = paint("e94e69")
-	var navy := paint("30546c")
-	box(Vector3(0,-0.65,0),Vector3(w+0.64,0.65,l+0.15),navy)
-	for side in [-1,1]:
-		var x: float = side*(w/2+0.18)
-		box(Vector3(x,-0.11,0),Vector3(0.36,0.38,l+0.5),cream)
-		box(Vector3(x,-0.32,0),Vector3(0.41,0.15,l+0.45),enamel)
-		for i in range(4):
-			box(Vector3(x,-1.02,l*(i/3.0-0.5)),Vector3(0.40,1.48,0.44),navy)
-		# Enamel candy vats flank the belt intake.
-		for i in range(4):
-			cylinder(Vector3(side*(w/2+2.4),-1.5+i*0.44,-l/2+1.8),1.12,0.46,[navy,enamel,cream,enamel][i])
-		var drum := cylinder(Vector3(0,-0.25,side*l/2),0.25,w,enamel)
-		drum.rotation.z = PI/2
-		for i in range(1,ceili(w)):
-			var band := cylinder(Vector3(i-w/2,-0.25,side*l/2),0.256,0.32,cream)
-			band.rotation.z = PI/2
-		# Lid and agitator on the mixing vat.
-		var vat := Vector3(side*(w/2+2.4),0.12,-l/2+1.8)
-		cylinder(vat,0.86,0.15,cream)
-		cylinder(vat+Vector3.UP*0.18,0.22,0.3,navy)
-		agitators.append(box(vat+Vector3.UP*0.34,Vector3(1.14,0.11,0.16),enamel))
-	tile.shader = preload("res://shaders/tile.gdshader")
-	box(Vector3(0,-1.9,0),Vector3(500,0.3,500),tile)
-	var light := DirectionalLight3D.new()
-	factory_light = light
-	add_child(light)
-	light.rotation_degrees = Vector3(-58,-32,0)
-	light.light_color = Color("fff1de")
-	light.shadow_enabled = true
-	var world := WorldEnvironment.new()
-	var env := Environment.new()
-	factory_sky = env
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("83cabb")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("fff5ef")
-	env.ambient_light_energy = 0.48
-	world.environment = env
-	add_child(world)
-	render = Camera3D.new()
-	stable = Camera3D.new()
-	add_child(render)
-	add_child(stable)
-	render.make_current()
-	get_viewport().size_changed.connect(refit)
-	refit()
+	var axes := deck.global_basis
+	var scale_m := axes.get_scale()
+	if axes.determinant() <= 0 or not axes.orthonormalized().scaled_local(scale_m).is_equal_approx(axes):
+		push_error("The deck needs positive scale and perpendicular axes. Remove mirroring or parent shear.")
+		return false
+	if use_balance_size:
+		_use_balance_size(scale_m)
+	var size: Vector3 = deck.mesh.size * scale_m
+	if size.z <= 2.0 * end_margin or size.x <= 0:
+		push_error("Deck length must exceed both end margins and the deck width must be positive.")
+		return false
+	# Rotation introduces float noise in basis lengths. A rigid move must
+	# preserve the run's timing and diagnostic tuning identity.
+	settings.belt_width = roundf(size.x * 100000.0) / 100000.0
+	settings.belt_length = roundf((size.z - 2.0 * end_margin) * 100000.0) / 100000.0
+	var dimensions := Vector2(settings.belt_width, settings.belt_length)
+	usable_bounds = Rect2(-dimensions * 0.5, dimensions)
+	belt_transform = Transform3D(axes.orthonormalized(), deck.to_global(Vector3.UP * deck.mesh.size.y * 0.5))
+	spawn_plane = belt_transform * Plane(Vector3.BACK, usable_bounds.position.y)
+	exit_plane = belt_transform * Plane(Vector3.BACK, usable_bounds.end.y)
 
-func paint(hex: String) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(hex)
-	return m
+	var paint := deck.get_active_material(0) as ShaderMaterial
+	if paint != null and paint.shader != null:
+		surface = paint.duplicate()
+		deck.material_override = surface
+		surface.set_shader_parameter("metres_per_unit", Vector2(scale_m.x, scale_m.z))
+	else:
+		push_warning("Deck has no scrolling shader. Assign conveyor.gdshader to animate the surface.")
+	_bind_scenery(main if main.is_ancestor_of(self) else self)
+	if factory_light != null:
+		base_energy = factory_light.light_energy
+		base_light = factory_light.light_color
+	if sky_node != null and sky_node.environment != null:
+		factory_sky = sky_node.environment.duplicate()
+		sky_node.environment = factory_sky
+		base_sky = factory_sky.background_color
 
-func part(mesh: Mesh,pos: Vector3,m: Material) -> MeshInstance3D:
-	var item := MeshInstance3D.new()
-	item.mesh = mesh
-	item.material_override = m
-	item.position = pos
-	add_child(item)
-	return item
+	stable = AimProjection.new()
+	stable.bind(render)
+	return true
 
-func cylinder(pos: Vector3,r: float,h: float,m: Material) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = r
-	mesh.bottom_radius = r
-	mesh.height = h
-	return part(mesh,pos,m)
+func _bind_scenery(map_root: Node) -> void:
+	# Scope discovery to this level, including newly placed and duplicated props.
+	for item in map_root.find_children("*", "Node3D", true, false):
+		if item is Mixer:
+			mixers.append(item)
+		elif item is Floor:
+			floors.append(item)
+		elif item is MeshInstance3D and item.is_in_group("conveyor_trim") and item.mesh != null:
+			var paint := item.get_active_material(0) as StandardMaterial3D
+			if paint != null:
+				var local := paint.duplicate() as StandardMaterial3D
+				item.material_override = local
+				trim_colors[local] = local.albedo_color
 
-func box(pos: Vector3,dims: Vector3,m: Material) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = dims
-	return part(mesh,pos,m)
+# Optional balance override for test fixtures and archived comparisons.
+# Authored maps leave this disabled. Only private runtime resources are resized.
+func _use_balance_size(scale_m: Vector3) -> void:
+	var original: Vector3 = deck.mesh.size
+	var target := Vector3(settings.belt_width / scale_m.x, original.y,
+		(settings.belt_length + 2.0 * end_margin) / scale_m.z)
+	if original.is_equal_approx(target):
+		return
+	deck.mesh = deck.mesh.duplicate()
+	deck.mesh.size = target
+	var ratio := target / original
+	for piece in deck.get_children():
+		if piece is Node3D:
+			piece.position *= ratio
+			piece.scale *= ratio
 
-func refit() -> void:
-	var size_px := get_viewport().get_visible_rect().size
-	var tilt := deg_to_rad(54)
-	# Look from -X so the belt's +Z travel projects to screen right.
-	var height := (settings.belt_width+2)*sin(tilt)+3.2*cos(tilt)
-	for cam: Camera3D in [render,stable]:
-		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-		cam.keep_aspect = Camera3D.KEEP_HEIGHT
-		cam.size = maxf(height,(settings.belt_length+2.2)*size_px.y/maxf(1,size_px.x))
-		cam.position = Vector3(-cos(tilt),sin(tilt),0)*90+Vector3.UP*0.65
-		cam.rotation = Vector3(-tilt,-PI/2,0)
+var base_energy: float
+var base_light: Color
+var base_sky: Color
 
 func stable_camera() -> Camera3D:
 	return stable
@@ -144,7 +147,8 @@ func reset_shake() -> void:
 
 func advance(delta: float) -> void:
 	travel = fposmod(travel+delta*settings.belt_speed,1.25)
-	surface.set_shader_parameter("travel",travel)
+	if surface != null:
+		surface.set_shader_parameter("travel",travel)
 	if not external_feedback:
 		advance_shake(delta)
 
@@ -152,33 +156,41 @@ func advance_shake(delta: float) -> void:
 	remaining = maxf(0,remaining-delta)
 	phase = fmod(phase+delta,TAU)
 	var offset := Vector2(sin(phase*95),sin(phase*126)).limit_length(1)*envelope()
-	render.h_offset = offset.x
-	render.v_offset = offset.y
+	stable.apply_shake(offset)
 
 func present_beat(delta: float, beat_phase: float, active: bool) -> void:
 	drive_mix = move_toward(drive_mix, 1.0 if active else 0.0, maxf(0, delta) * 3.5)
 	var pulse := (1.0 + cos(beat_phase * TAU)) * 0.5
 	var glow := drive_mix * (0.68 + pulse * 0.32)
-	surface.set_shader_parameter("drive", glow)
-	tile.set_shader_parameter("drive", glow)
-	factory_light.light_energy = 1.0 + glow * 0.24
-	factory_light.light_color = Color("fff1de").lerp(Color("ffbaf1"), glow * 0.6)
-	factory_sky.background_color = Color("83cabb").lerp(Color("754fa5"), drive_mix)
-	enamel.albedo_color = Color("e94e69").lerp(Color("ff89e5"), glow)
-	for i in agitators.size():
-		# A periodic rock follows the beat without accumulating drift on pause.
-		agitators[i].rotation.y = sin(beat_phase * TAU + i * PI) * drive_mix * 0.8
+	if surface != null:
+		surface.set_shader_parameter("drive", glow)
+	if is_instance_valid(factory_light):
+		factory_light.light_energy = base_energy * (1.0 + glow * 0.24)
+		factory_light.light_color = base_light.lerp(Color("ffbaf1"), glow * 0.6)
+	if factory_sky != null:
+		factory_sky.background_color = base_sky.lerp(Color("754fa5"), drive_mix)
+	for paint in trim_colors:
+		paint.albedo_color = trim_colors[paint].lerp(Color("ff89e5"), glow)
+	for floor_prop in floors:
+		if is_instance_valid(floor_prop):
+			floor_prop.present_overdrive(glow)
+	for mixer in mixers:
+		if is_instance_valid(mixer):
+			mixer.present_overdrive(beat_phase, drive_mix, glow)
 
 func reset_beat() -> void:
 	drive_mix = 0
 	present_beat(0, 0, false)
+
+func project_belt_point(point: Vector2, height := 0.0) -> Vector2:
+	return stable.unproject_position(belt_transform * Vector3(point.x, height, point.y))
 
 func projected_belt_rect() -> Rect2:
 	var first := true
 	var bounds := Rect2()
 	for x in [usable_bounds.position.x, usable_bounds.end.x]:
 		for z in [usable_bounds.position.y, usable_bounds.end.y]:
-			var pixel := stable.unproject_position(Vector3(x, 0, z))
+			var pixel := project_belt_point(Vector2(x, z))
 			bounds = Rect2(pixel, Vector2.ZERO) if first else bounds.expand(pixel)
 			first = false
 	return bounds

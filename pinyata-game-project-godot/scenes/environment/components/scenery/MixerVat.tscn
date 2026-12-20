@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/environment/components/scenery/mixer_vat.gd" id="Behavior"]
+
+[sub_resource type="StandardMaterial3D" id="Navy"]
+resource_local_to_scene = true
+albedo_color = Color(0.1882353, 0.32941177, 0.42352942, 1)
+
+[sub_resource type="StandardMaterial3D" id="Cream"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8745098, 0.60784316, 1)
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+resource_local_to_scene = true
+albedo_color = Color(0.9137255, 0.30588236, 0.4117647, 1)
+
+[sub_resource type="CylinderMesh" id="Foot"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="LowerBody"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="CreamBand"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="UpperBody"]
+resource_local_to_scene = true
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.46
+
+[sub_resource type="CylinderMesh" id="Lid"]
+resource_local_to_scene = true
+top_radius = 0.86
+bottom_radius = 0.86
+height = 0.15
+
+[sub_resource type="CylinderMesh" id="Hub"]
+resource_local_to_scene = true
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.3
+
+[sub_resource type="BoxMesh" id="Agitator"]
+resource_local_to_scene = true
+size = Vector3(1.14, 0.11, 0.16)
+
+[node name="MixerVat" type="Node3D"]
+script = ExtResource("Behavior")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.23, 0)
+material_override = SubResource("Navy")
+mesh = SubResource("Foot")
+
+[node name="LowerBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.67, 0)
+material_override = SubResource("Enamel")
+mesh = SubResource("LowerBody")
+
+[node name="CreamBand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.11, 0)
+material_override = SubResource("Cream")
+mesh = SubResource("CreamBand")
+
+[node name="UpperBody" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.55, 0)
+material_override = SubResource("Enamel")
+mesh = SubResource("UpperBody")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.85, 0)
+material_override = SubResource("Cream")
+mesh = SubResource("Lid")
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.03, 0)
+material_override = SubResource("Navy")
+mesh = SubResource("Hub")
+
+[node name="Agitator" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.19, 0)
+material_override = SubResource("Enamel")
+mesh = SubResource("Agitator")

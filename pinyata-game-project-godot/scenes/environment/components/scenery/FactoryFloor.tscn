@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/environment/components/scenery/factory_floor.gd" id="Behavior"]
+
+[ext_resource type="Shader" path="res://shaders/tile.gdshader" id="Tiles"]
+
+[sub_resource type="ShaderMaterial" id="Tiles"]
+resource_local_to_scene = true
+shader = ExtResource("Tiles")
+shader_parameter/drive = 0.0
+
+[sub_resource type="BoxMesh" id="Slab"]
+resource_local_to_scene = true
+size = Vector3(500, 0.3, 500)
+
+[node name="FactoryFloor" type="Node3D"]
+script = ExtResource("Behavior")
+
+[node name="TiledSlab" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.15, 0)
+material_override = SubResource("Tiles")
+mesh = SubResource("Slab")

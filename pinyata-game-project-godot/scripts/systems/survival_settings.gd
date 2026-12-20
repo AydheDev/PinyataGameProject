@@ -1,20 +1,28 @@
 extends Resource
 
+enum Preset { CANDIDATE, REFERENCE }
+## Reference restores the archived drain, XP curve and two original hit perks.
+@export var preset: Preset = Preset.CANDIDATE
+
 @export_group("Candy")
-@export_range(0, 1000) var bird_points := 10
-@export_range(0, 1000) var donkey_points := 20
-@export_range(0, 1000) var turtle_points := 30
-@export_range(0, 1000) var bonus_points := 50
+# Standalone, pre-catalogue fixtures only. Levels settle the supplied rows.
+@export_storage var bird_points := 10
+@export_storage var donkey_points := 20
+@export_storage var turtle_points := 30
+@export_storage var bonus_points := 50
 @export_range(1, 10000) var capacity := 150.0
 @export_range(0.01, 1) var start_fraction := 1.0
 @export_range(0.1, 100) var initial_drain := 9.0
 @export_range(0.001, 1) var drain_growth := 0.09
-@export_range(0, 0.01, 0.0001) var drain_acceleration := 0.0014
+## Normal demand in candy/s is initial + growth * t + acceleration * t².
+@export_range(0, 0.01, 0.00001) var drain_acceleration := 0.00034
 @export_range(0, 1) var belt_reward_chance := 0.04
-@export_range(0, 1000) var bird_theft := 5
-@export_range(0, 1000) var donkey_theft := 10
-@export_range(0, 1000) var turtle_theft := 15
+@export_storage var bird_theft := 5
+@export_storage var donkey_theft := 10
+@export_storage var turtle_theft := 15
 const spoil_radius := 0.0 # Interim legacy assembly reads this property.
+@export_group("Level rewards")
+## Open this resource for level costs, perk definitions, weights and rank limits.
 @export var progression: Resource = preload("res://resources/configuration/progression.tres")
 
 @export_group("Overdrive")
@@ -37,6 +45,18 @@ const spoil_radius := 0.0 # Interim legacy assembly reads this property.
 @export_range(1, 600) var density_doubling_s := 180.0
 @export_range(0, 300) var bonus_onset_s := 8.0
 @export_range(0, 0.5) var bonus_share := 0.10
+
+func for_run() -> Resource:
+	var result := duplicate()
+	var catalogue := progression
+	if preset == Preset.REFERENCE:
+		result.drain_acceleration = 0.0014
+		if progression.reference_catalogue != null:
+			catalogue = progression.reference_catalogue
+	# Isolate nested perk resources, tag budgets and modifiers as well as rules.
+	result.progression = catalogue.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	result.progression.reference_catalogue = null
+	return result
 
 func ramp(elapsed: float, onset: float) -> float:
 	return smoothstep(0, 1, clampf((elapsed - onset) / ramp_seconds, 0, 1))

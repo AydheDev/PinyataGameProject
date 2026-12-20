@@ -1,0 +1,28 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Batch user://playtests/v1/scripted/paired-final protocol main-60-v1
+Identity 2026-12-20T123436-4903cbd39ebc84b2 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual first 723 death active=85.055 xp=1794 score=1634 level=4 kills=78 escaped=14 wall_ms=1899.4
+RUN casual first 723 off active=85.055 xp=1794 score=1634 level=4 kills=78 escaped=14 wall_ms=1609.0
+PAIR 0 same=true observations=266 ticks=5413
+RUN competent power 2026 off active=90.000 xp=2425 score=2425 level=5 kills=98 escaped=0 wall_ms=1531.1
+Identity 2026-12-20T123441-596a543820820c68 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent power 2026 cutoff active=90.000 xp=2425 score=2425 level=5 kills=98 escaped=0 wall_ms=1514.7
+PAIR 1 same=true observations=266 ticks=5796
+Identity 2026-12-20T123443-745f904023db9253 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert first 5014 cutoff active=90.000 xp=2825 score=2825 level=5 kills=107 escaped=0 wall_ms=1596.6
+RUN expert first 5014 off active=90.000 xp=2825 score=2825 level=5 kills=107 escaped=0 wall_ms=1561.4
+PAIR 2 same=true observations=284 ticks=5833
+RUN casual power 119 off active=90.000 xp=2485 score=2445 level=5 kills=95 escaped=3 wall_ms=1479.6
+Identity 2026-12-20T123447-7753d4e822375cf5 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN casual power 119 cutoff active=90.000 xp=2485 score=2445 level=5 kills=95 escaped=3 wall_ms=1597.0
+PAIR 3 same=true observations=277 ticks=5758
+Identity 2026-12-20T123449-6a41bf439ca85f9f candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN competent first 723 cutoff active=90.000 xp=2821 score=2821 level=5 kills=107 escaped=0 wall_ms=1606.8
+RUN competent first 723 off active=90.000 xp=2821 score=2821 level=5 kills=107 escaped=0 wall_ms=1599.5
+PAIR 4 same=true observations=300 ticks=5834
+RUN expert power 2026 off active=90.000 xp=2395 score=2395 level=5 kills=97 escaped=0 wall_ms=1475.9
+Identity 2026-12-20T123454-98c362e58ca5bd16 candidate M03.2-95ee282033e8359c 86084ccebde94f15
+RUN expert power 2026 cutoff active=90.000 xp=2395 score=2395 level=5 kills=97 escaped=0 wall_ms=1479.5
+PAIR 5 same=true observations=265 ticks=5802
+OVERHEAD on_us=9693898 off_us=9256424 ticks=34436 delta_us_per_tick=12.704 delta_pct=4.73

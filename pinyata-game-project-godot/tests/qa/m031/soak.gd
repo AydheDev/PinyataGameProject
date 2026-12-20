@@ -19,7 +19,7 @@ func observe(game: Node) -> void:
 
 func run() -> void:
 	Engine.max_fps = 60
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://scenes/main/Main.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed

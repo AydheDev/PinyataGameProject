@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+2026-12-20T124120-a2d374d34c9592e7 scripted/player seed=723 restart 0.88s score=290 xp=320 L2 kills=5 escaped=3
+History scripted matched=1 incomplete=2 rejected=0
+GROUP scripted/player M03.2-95ee282033e8359c 86084ccebde94f15 adjusted=false limit=0 n=1 mean=0.88s deaths=0 cutoff=0 300s=0/0 600s=0/0
+Exported user://playtests/v1/exports/qa-fixture-02.json

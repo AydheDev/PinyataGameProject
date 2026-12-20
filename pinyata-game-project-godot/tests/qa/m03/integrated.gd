@@ -139,7 +139,7 @@ func sweep_trial(variant: int, touch: bool) -> void:
 
 func run() -> void:
 	root.size = Vector2i(1152,720)
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://scenes/main/Main.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed

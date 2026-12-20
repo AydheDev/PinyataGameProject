@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Cream"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.8745098, 0.60784316, 1)
+
+[sub_resource type="BoxMesh" id="Beam"]
+resource_local_to_scene = true
+size = Vector3(0.36, 0.38, 14)
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+resource_local_to_scene = true
+albedo_color = Color(0.9137255, 0.30588236, 0.4117647, 1)
+
+[sub_resource type="BoxMesh" id="Strip"]
+resource_local_to_scene = true
+size = Vector3(0.41, 0.15, 14)
+
+[node name="ConveyorRail" type="MeshInstance3D"]
+material_override = SubResource("Cream")
+mesh = SubResource("Beam")
+
+[node name="Trim" type="MeshInstance3D" parent="." groups=["conveyor_trim"]]
+position = Vector3(0, -0.21, 0)
+material_override = SubResource("Enamel")
+mesh = SubResource("Strip")

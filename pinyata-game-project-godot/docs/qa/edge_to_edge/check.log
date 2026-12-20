@@ -1,0 +1,34 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5080
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+default window=(1280, 720) viewport=(1280.0, 720.0) deck=[P: (0.0, 175.4073), S: (1280.0, 387.4667)] pitch=19.9101943969727
+pixel scan still y=[547, 466, 369, 272, 192, 562, 162] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (0.11129, 0.100571) y=[556, 476, 379, 282, 201, 571, 172] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (-0.149894, 0.002522) y=[547, 466, 369, 273, 192, 562, 163] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+resized window=(1278, 719) viewport=(1278.0, 719.0) deck=[P: (0.0, 175.1332), S: (1278.0, 386.8801)] pitch=19.9112014770508
+pixel scan still y=[546, 465, 369, 272, 191, 561, 162] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (0.11129, 0.100571) y=[555, 475, 378, 281, 201, 570, 172] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (-0.149894, 0.002522) y=[546, 466, 369, 272, 191, 561, 162] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+resized window=(1920, 1080) viewport=(1920.0, 1080.0) deck=[P: (0.0, 263.1104), S: (1920.0, 615.2002)] pitch=21.1289863586426
+pixel scan still y=[853, 725, 571, 417, 289, 877, 243] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (0.11129, 0.100571) y=[867, 739, 585, 431, 303, 891, 258] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (-0.149894, 0.002522) y=[853, 725, 571, 417, 289, 877, 244] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+resized window=(992, 620) viewport=(992.0, 620.0) deck=[P: (0.0, 135.9406), S: (992.0001, 346.9867)] pitch=23.1729564666748
+pixel scan still y=[468, 396, 309, 223, 150, 483, 125] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (0.11129, 0.100571) y=[476, 404, 317, 230, 158, 490, 133] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (-0.149894, 0.002522) y=[469, 396, 310, 223, 151, 483, 126] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+resized window=(1280, 720) viewport=(1280.0, 720.0) deck=[P: (0.0, 175.4073), S: (1280.0, 387.4667)] pitch=19.9101943969727
+pixel scan still y=[547, 466, 369, 272, 192, 562, 162] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (0.11129, 0.100571) y=[556, 476, 379, 282, 201, 571, 172] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+pixel scan shake offsets (-0.149894, 0.002522) y=[547, 466, 369, 273, 192, 562, 163] left/right uncovered=[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+active transit=[4.49999999999999] escapes=1
+hit target=(0.0, -6.55) touch=false centres=[(0.00002, -6.549975)] awards=[2]
+hit target=(0.0, 0.0) touch=false centres=[(0.0, -0.000026)] awards=[3]
+hit target=(0.0, 6.55) touch=false centres=[(0.0, 6.549976)] awards=[4]
+hit target=(0.0, -6.55) touch=true centres=[(0.0, -6.549949)] awards=[5]
+hit target=(0.0, 0.0) touch=true centres=[(0.0, -0.000026)] awards=[6]
+hit target=(0.0, 6.55) touch=true centres=[(0.0, 6.549983)] awards=[7]
+natural spawn rows kind/Z/px=[[&"bird", -6.75, 0.00002956390381]]
+tuning=86084ccebde94f15 checks=243 failures=0

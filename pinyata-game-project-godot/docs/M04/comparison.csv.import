@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cq673fxdrhe2s"
+
+[deps]
+
+files=["res://docs/M04/comparison.picks.translation", "res://docs/M04/comparison.seed.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.arc.translation", "res://docs/M04/comparison.arc.translation", "res://docs/M04/comparison.combo.translation", "res://docs/M04/comparison.links.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation"]
+
+source_file="res://docs/M04/comparison.csv"
+dest_files=["res://docs/M04/comparison.picks.translation", "res://docs/M04/comparison.seed.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.arc.translation", "res://docs/M04/comparison.arc.translation", "res://docs/M04/comparison.combo.translation", "res://docs/M04/comparison.links.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation", "res://docs/M04/comparison.tuned.translation", "res://docs/M04/comparison.m04.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

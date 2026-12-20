@@ -1,0 +1,24 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+Fixture ID 2026-12-20T124120-a2d374d34c9592e7
+Live swing 1 late=false timed=false kills=0 score=0 xp=0
+PASS miss settled
+PASS initial group, two kills
+PASS pause inside hit-stop
+Live swing 2 late=true timed=true kills=3 score=30 xp=30
+PASS late group credited once
+Live swing 3 late=false timed=true kills=2 score=50 xp=50
+PASS early group
+PASS three thefts and retained XP
+Live swing 4 late=false timed=true kills=1 score=290 xp=320
+PASS level and OD
+PASS picker stalls burn
+PASS OD burn after resume
+Live at restart t=0.88333333333333 quota=280.342090088633 score=290 xp=320 belt={ "kills": 5, "escapes": 3, "mean_pct": 49.9999999944811, "sections": [0, 0, 5, 0, 0], &"phases": { "opening": { "kills": 5, "escapes": 3, "mean_pct": 49.9999999944811, "sections": [0, 0, 5, 0, 0] }, "middle": { "kills": 0, "escapes": 0, "mean_pct": <null>, "sections": [0, 0, 0, 0, 0] }, "late": { "kills": 0, "escapes": 0, "mean_pct": <null>, "sections": [0, 0, 0, 0, 0] } } } ranks={ &"reach": 1 }
+PASS restart saved and released old scene
+PASS fresh state and identity
+PASS simultaneous theft terminal saved
+Theft fixture ID 2026-12-20T124120-9793d50d6b724df3
+fixture_errors=0

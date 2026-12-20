@@ -1,8 +1,9 @@
 ﻿extends Node3D
 
 const Pinata = preload("res://scripts/entities/pinata.gd")
-const Animal = preload("res://scenes/entities/Pinata.tscn")
+const Catalogue = preload("res://scripts/entities/asset_catalogue.gd")
 const Strike = preload("res://scripts/entities/strike.gd")
+const EncounterSchedule = preload("res://scripts/entities/encounter_schedule.gd")
 
 signal contact_feedback(result: Dictionary)
 signal upgrade_feedback(extra: Dictionary)
@@ -21,13 +22,17 @@ var _level_before := 0
 var counters := {"swings": 0, "contacts": 0, "hits": 0, "kills": 0}
 
 
-const Obstacle = preload("res://scenes/entities/Obstacle.tscn")
-@export var combat: Resource = preload("res://resources/configuration/combat.tres")
+@export var catalogue: Catalogue
+@export_storage var standalone_catalogue: Catalogue
+var _ready_to_spawn := false
+var combat: Resource = preload("res://resources/configuration/combat.tres")
+var encounter_schedule: EncounterSchedule = preload("res://resources/configuration/encounter_schedule.tres")
+var encounter_preset: StringName = &"staged"
 var run_seconds := 0.0
 signal swing_resolved(result: Dictionary)
 signal target_escaped(id: int, kind: StringName, remaining_hp: float)
 signal hit_resolved(id: int, swing_id: int, before: float, applied: float, useful: float)
-@export var spawn_seed: int = 0
+var spawn_seed: int = 0
 var rng := RandomNumberGenerator.new()
 var main: Node
 var active: Array[Pinata] = []
@@ -37,14 +42,30 @@ var spawn_delay := 0.0
 var previous_x := 0.0
 var can_cluster := false
 
-func setup(owner_main: Node) -> void:
+func setup(owner_main: Node) -> bool:
+	_ready_to_spawn = false
 	main = owner_main
+	var assets := catalogue if catalogue != null else standalone_catalogue
+	if assets == null:
+		push_error("Population requires an asset catalogue.")
+		return false
+	var errors := assets.validation_errors()
+	if not errors.is_empty():
+		push_error("Population catalogue: " + "; ".join(errors))
+		return false
 	combat = combat.duplicate()
+	if encounter_schedule != null:
+		encounter_schedule = encounter_schedule.duplicate()
+	if not set_encounter_preset(encounter_preset):
+		push_warning("Invalid encounter schedule. Using reference weights.")
+		set_encounter_preset(&"reference")
 	if spawn_seed != 0:
 		rng.seed = spawn_seed
 	_bonus_rng.seed = rng.seed ^ 0x31B17
 	_bonus_phase = _bonus_rng.randf()
 	spawn_delay = _interval()
+	_ready_to_spawn = true
+	return true
 
 func _species() -> StringName:
 	var obstacle: StringName = combat.obstacle_kind(rng.randf(), run_seconds)
@@ -53,6 +74,8 @@ func _species() -> StringName:
 	return _animal_kind(rng)
 
 func _animal_kind(source: RandomNumberGenerator) -> StringName:
+	if encounter_preset == &"staged":
+		return encounter_schedule.pick(_encounter_time(), source.randi_range(0, 99))
 	var s = main.settings
 	var total: int = s.bird_weight + s.donkey_weight + s.turtle_weight
 	if total == 0:
@@ -62,16 +85,58 @@ func _animal_kind(source: RandomNumberGenerator) -> StringName:
 		return &"bird"
 	return &"donkey" if roll < s.bird_weight + s.donkey_weight else &"turtle"
 
+func set_encounter_preset(preset: StringName) -> bool:
+	match preset:
+		&"staged":
+			if encounter_schedule == null or not encounter_schedule.is_valid():
+				return false
+		&"reference":
+			pass
+		_:
+			return false
+	encounter_preset = preset
+	return true
+
+func _encounter_time() -> float:
+	return survival.elapsed_s if survival != null else run_seconds
+
+# Omit live values by default so the tuning fingerprint stays constant across a run.
+func encounter_snapshot(include_live := false) -> Dictionary:
+	var s = main.settings
+	var reference := [s.bird_weight, s.donkey_weight, s.turtle_weight]
+	var result := {"preset": String(encounter_preset), "kinds": ["bird", "donkey", "turtle"],
+		"reference": reference}
+	if encounter_preset == &"staged":
+		result.schedule = encounter_schedule.fingerprint()
+	if include_live:
+		var seconds := _encounter_time()
+		result.active_s = seconds
+		result.weights = Array(encounter_schedule.weights_at(seconds)) if encounter_preset == &"staged" else reference.duplicate()
+		if encounter_preset == &"staged":
+			result.kinds = Array(encounter_schedule.kinds)
+	return result
+
 func _interval() -> float:
 	return main.settings.spawn_interval * rng.randf_range(0.35, 1.65)
 
 func spawn_at(kind: StringName, point: Vector2, source: RandomNumberGenerator = rng) -> Pinata:
-	if kind not in [&"bird", &"donkey", &"turtle", &"positive"]:
+	if not _ready_to_spawn:
+		push_error("Population.setup must succeed before spawning.")
 		return null
-	var scene := Obstacle if kind == &"positive" else Animal
-	var animal := scene.instantiate() as Pinata
+	var entry := catalogue.find_actor(kind) if catalogue != null else standalone_catalogue.legacy_entry(kind, main.settings, combat)
+	if entry == null:
+		return null
+	var instance := entry.actor_scene.instantiate()
+	if not instance is Pinata:
+		push_error("Actor '%s' needs a scene rooted in pinata.gd." % kind)
+		if instance != null:
+			instance.free()
+		return null
+	var animal := instance as Pinata
 	add_child(animal)
-	animal.configure(next_id, kind, main.settings, point, source.randf_range(-0.65, 0.65), combat)
+	if not animal.configure_actor(next_id, entry, main.settings, point, source.randf_range(-0.65, 0.65)):
+		animal.queue_free()
+		return null
 	animal.side_speed = source.randf_range(-0.35, 0.35)
 	_confine(animal)
 	next_id += 1
@@ -86,6 +151,8 @@ func _confine(animal: Pinata) -> void:
 		animal.side_speed *= -0.35
 
 func advance(delta: float) -> void:
+	if not _ready_to_spawn or get_tree().paused:
+		return
 	if survival != null and (survival.game_over or survival.waiting_for_choice()):
 		return
 	var exits := []
@@ -144,18 +211,22 @@ func _expire(exit_z: float, exits: Array) -> void:
 		if animal.position.z > exit_z and not protected_ids.has(animal.id):
 			active.remove_at(i)
 			exits.append({"id": animal.id, "kind": animal.kind, "remaining_hp": animal.remaining_hp,
+				"is_parcel": animal.is_parcel, "theft": animal.theft,
 				"position": Vector2(animal.position.x, exit_z)})
 			animal.queue_free()
 
 func _separate(delta: float) -> void:
 	# Sweep by depth. Capped corrections dissipate overlap without storing energy.
 	active.sort_custom(func(a: Pinata, b: Pinata): return a.position.z < b.position.z)
+	var max_radius := 0.0
+	for animal in active:
+		max_radius = maxf(max_radius, animal.radius)
 	for i in active.size():
 		var a := active[i]
 		for j in range(i+1, active.size()):
 			var b := active[j]
 			var offset := b.point() - a.point()
-			if offset.y > 1.8:
+			if offset.y > maxf(1.8, a.radius + max_radius):
 				break
 			var gap := offset.length()
 			var overlap := a.radius + b.radius - gap
@@ -237,7 +308,7 @@ func _upgrade(id: int, age: float) -> void:
 		change.applied -= prior.get("applied", 0.0)
 		change.excess -= prior.get("excess", 0.0)
 		extra.hits.append(change)
-		if row.kind == &"positive":
+		if row.is_parcel:
 			extra.obstacles.append(change)
 		if row.destroyed:
 			extra.kills.append(change)
@@ -265,7 +336,7 @@ func _apply(result: Dictionary, previous: Dictionary) -> void:
 			animal.hide()
 			animal.queue_free()
 		elif prior.is_empty():
-			var offset: Vector2 = row.position - result.center
+			var offset: Vector2 = row.position - row.get("arc_from", result.center)
 			animal.side_speed = clampf(animal.side_speed + 0.5 * offset.normalized().x, -1, 1)
 
 func _settle(result: Dictionary) -> void:
@@ -296,6 +367,7 @@ func snapshot() -> Array[Dictionary]:
 	var exit_z: float = main.settings.belt_length * 0.5
 	for animal in active:
 		rows.append({"id": animal.id, "kind": animal.kind, "weak": animal.weak,
+			"is_parcel": animal.is_parcel,
 			"position": animal.point(), "velocity": Vector2(animal.side_speed, speed),
 			"remaining_hp": animal.remaining_hp, "max_hp": animal.max_hp,
 			"exit_s": maxf(0, (exit_z - animal.position.z) / speed)})

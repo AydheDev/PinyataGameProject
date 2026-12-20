@@ -55,7 +55,8 @@ func _layout() -> void:
 	if not deck.has_area():
 		var fallback := Vector2(minf(frame.size.x, 810), minf(frame.size.y * 0.48, 260))
 		deck = Rect2((size - fallback) * 0.5, fallback)
-	cards.vertical = deck.size.x < 300 and deck.size.y >= 210
+	# Keep the three one-tap targets side by side even on narrow phones.
+	var narrow := deck.size.x < 320
 	cards.position = deck.position
 	deck_size = deck.size
 	_fit_cards()
@@ -63,11 +64,24 @@ func _layout() -> void:
 	title.size.x = size.x
 	var width := deck.size.x / maxi(1, cards.get_child_count())
 	for tile in cards.get_children():
+		var background: StyleBoxFlat = tile.get_theme_stylebox("panel")
+		background.content_margin_left = 3 if narrow else 6
+		background.content_margin_right = 3 if narrow else 6
 		var stack := tile.get_child(0)
-		var font := clampi(int(minf(width / 8.5, deck.size.y / 13)), 13, 22)
+		var font := clampi(int(minf(width / 8.5, deck.size.y / 14)), 12 if narrow else 13, 22)
+		stack.add_theme_constant_override("separation", 1 if narrow else 4)
+		for label in stack.get_children():
+			label.add_theme_constant_override("line_spacing", 0 if narrow else 3)
 		stack.get_child(0).add_theme_font_size_override("font_size", font + 2)
 		stack.get_child(1).add_theme_font_size_override("font_size", font)
 		stack.get_child(2).add_theme_font_size_override("font_size", font)
+		if stack.get_child_count() > 3:
+			var hint := stack.get_child(3) as Label
+			hint.add_theme_font_size_override("font_size", maxi(12, font - 2))
+			hint.visible = deck.size.y >= 190 or width >= 210
+			# On compact decks keep the unlocking effect visible in the rank row.
+			var rank: Label = stack.get_child(1)
+			rank.text = rank.get_meta("rank") if hint.visible else rank.get_meta("compact")
 
 func notify_belt_reward(_swing_id: int, count: int) -> void:
 	rare_pending += maxi(0, count)
@@ -94,13 +108,20 @@ func show_offer(choices: Array) -> void:
 		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.size_flags_horizontal = SIZE_EXPAND_FILL
 		tile.size_flags_vertical = SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("panel", Look.style(Color("#67438c") if card.limit == 1 else Color("#29495b"), 6))
+		var paint := Look.style(Color("#67438c") if card.limit == 1 else Color("#29495b"), 6)
+		if card.get("unlocks", false):
+			paint.border_color = Look.MINT
+			paint.set_border_width_all(3)
+		tile.add_theme_stylebox_override("panel", paint)
 		var stack := VBoxContainer.new()
 		stack.alignment = BoxContainer.ALIGNMENT_CENTER
 		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(stack)
 		var rank := "Unique" if card.limit == 1 else "Rank %d/%d" % [card.rank, card.limit]
-		for line in [card.title, rank, card.description]:
+		var lines := [card.title, rank, card.description]
+		if card.has("hint"):
+			lines.append(("%s  ·  " % card.link if card.unlocks else "") + card.hint)
+		for line in lines:
 			var label := Label.new()
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -108,10 +129,16 @@ func show_offer(choices: Array) -> void:
 			label.text = line
 			if line == rank:
 				label.add_theme_color_override("font_color", Look.GOLD)
+				label.set_meta("rank", rank)
+				label.set_meta("compact", rank + (" + " + card.link if card.get("unlocks", false) else ""))
+			elif stack.get_child_count() == 3:
+				label.add_theme_color_override("font_color", Look.MINT)
 			stack.add_child(label)
 		cards.add_child(tile)
 	show()
 	_layout()
+	# A queued offer can receive a new press before the next deferred sort.
+	cards.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 func _tile_at(point: Vector2) -> int:
 	for i in cards.get_child_count():

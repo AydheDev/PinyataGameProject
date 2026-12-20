@@ -4,3 +4,11 @@
 
 [resource]
 script = ExtResource("1")
+belt_length = 13.5
+belt_speed = 3.0
+cluster_chance = 0.45
+spawn_interval = 0.82
+swing_interval = 0.61
+tracking_response = 0.1
+donkey_hp = 3.25
+turtle_hp = 8.0

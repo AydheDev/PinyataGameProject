@@ -1,12 +1,32 @@
-﻿# M03.1 | Smash and keep the factory running
+﻿# M03.2 | Smash and keep the factory running
 
-Open [project.godot](pinyata-game-project-godot/project.godot) in Godot 4.8 Stable and press **F5**. The game opens on the left-to-right conveyor in `res://scenes/main/Main.tscn`. For direct launch on the tested Windows machine, use PowerShell.
+Open [project.godot](pinyata-game-project-godot/project.godot) in Godot 4.8 Stable and press **F5**. Choose **Play** in the main menu. **Esc** leaves the run and returns to the menu. To skip the menu, open `res://scenes/main/Main.tscn` and press **F6**. See the [level and balance editing guide](pinyata-game-project-godot/docs/EDITING.md). For direct launch on the tested Windows machine, use PowerShell.
 
 ```powershell
-Set-Location 'D:\Personal\Git\PinyataGameProject\pinyata-game-project-godot'
-$godot = 'C:\Users\pdziubek\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe'
+Set-Location 'D:\GitDesktop_Repository\PinyataGameProject\pinyata-game-project-godot'
+$editor = ((Select-String -LiteralPath .godot/editor/project_metadata.cfg -Pattern '^executable_path=').Line -split '"')[1]
+$godot = $editor -replace 'win64.exe$', 'win64_console.exe'
+if (!(Test-Path -LiteralPath $godot)) { $godot = $editor }
 & $godot --path .
 ```
+
+Open the project in the editor once to populate the local metadata used above. **F1** shows whether this run is recording. Normal play saves automatically to the game's local user data folder. To list playtests after closing the game, run the following command with the same PowerShell setup.
+
+```powershell
+& $godot --headless --path . --script res://scripts/diagnostics/history.gd
+```
+
+[History, filters, export and scripted baseline](pinyata-game-project-godot/docs/diagnostics/README.md) · [24-run reference](pinyata-game-project-godot/docs/diagnostics/baseline/README.md)
+
+**Active playtest candidate** · F1 should show `Recording manual` and tuning `86084ccebde94f15`. Use **Project → Open User Data Folder** in Godot and open `playtests/v1/manual`. A run saves when it ends, you close the game or you press R. Scripted checks go in `scripted`. The recorder keeps incomplete sessions separate.
+
+To compare completed manual runs with the starting seed and save a report, choose a fresh filename. Open the resulting file in `playtests/v1/exports`.
+
+```powershell
+& $godot --headless --path . --script res://scripts/diagnostics/history.gd -- --tuning_id=86084ccebde94f15 --seed=723 --bucket=30 --export=my-runs-01.json
+```
+
+Try the first offered card on one run and prioritize damage on another. Compare time to the first level, escape losses, the share broken past Entry, and how much of the reserve remains near five minutes. A quit or restart before then leaves survival at that point unknown.
 
 ## Play
 
@@ -27,7 +47,7 @@ A full starting meter holds 150 candy. Build to 300 (200%) to activate **Overdri
 
 Each card shows its effect and rank. Click or tap once to choose. A group smash freezes once for 60 ms times the square root of kills, capped at 150 ms, then the group bursts together.
 
-The first upgrade costs 160 XP. Each new level costs more, up to 1,200 XP per level. Parcels retain their 4% bonus pick chance. Play and drain wait until all picks are made. Offers contain up to three distinct perks. Once all limits are reached XP continues without further interruptions.
+The first upgrade costs 160 XP. Subsequent costs grow by 1.80× for three steps, 1.55× for four and 1.32× thereafter, capped at 12,000 XP per level. Parcels retain their 4% bonus pick chance. Play and drain wait until all picks are made. Offers contain up to three distinct perks. Once all limits are reached XP continues without further interruptions.
 
 Each rank multiplies a perk's draw weight by 0.55. The first tag sets the draw group. All tags count against shared limits of 3 area, 5 damage, 2 speed and 3 candy ranks. Earthquake uses one area and one damage slot. Individual limits also apply.
 
@@ -57,10 +77,11 @@ Open these Inspector resources under `res://resources/configuration/`. Review co
 | Resource | Parameters |
 | --- | --- |
 | defaults.tres | Run seed (723), dimensions, speed, spacing, weights, beat, tracking, radius, power and shake. |
+| encounter_schedule.tres | Bird, donkey and turtle shares move from 40/47/13 through 32/48/20 at 30 active seconds to 25/45/30 at 90 seconds. |
 | combat.tres | Early and late windows, timed damage and radius, parcel durability. |
 | survival.tres | Fixed theft per animal, reserve, drain, rewards, arrival schedule, Overdrive burn escalation and bonus animal rate, parcel share and extra-pick probability. |
 | progression.tres | XP curve and cap, eight perks, tag weights and limits, individual weights and limits, repeat factor and inheritance from player to bat to Smash. |
 
 The audio node in `scripts/audio/factory_audio.gd` uses linear music and effect gains of 0.32 and 0.58. The local export-template directory was empty. Use the Godot launch above for review.
 
-[Integrated checks, reproduction commands and limitations](pinyata-game-project-godot/docs/qa/m031/README.md)
+[M03.2 calibration and QA commands](pinyata-game-project-godot/docs/diagnostics/candidate/README.md) · [Earlier M03.1 evidence](pinyata-game-project-godot/docs/qa/m031/README.md)

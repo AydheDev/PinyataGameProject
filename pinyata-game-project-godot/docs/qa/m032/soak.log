@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5080
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+ms=2902 fps=1.0 nodes=145 active_s=0.13333333333333 swings=0 history=Recording reloads=0
+ms=30004 fps=60.0 nodes=149 active_s=9.25000000000004 swings=15 history=Recording reloads=1
+ms=60003 fps=60.0 nodes=164 active_s=36.9833333333325 swings=65 history=Recording reloads=1
+ms=90004 fps=60.0 nodes=202 active_s=64.6666666666643 swings=121 history=Recording reloads=1
+ms=120003 fps=60.0 nodes=169 active_s=91.7666666666627 swings=184 history=Recording reloads=1
+ms=150002 fps=60.0 nodes=176 active_s=119.099999999995 swings=247 history=Recording reloads=1
+ms=180015 fps=60.0 nodes=202 active_s=28.5499999999997 swings=46 history=Recording reloads=2
+ms=210014 fps=60.0 nodes=175 active_s=56.3166666666648 swings=103 history=Recording reloads=2
+ms=240013 fps=60.0 nodes=179 active_s=83.4833333333299 swings=164 history=Recording reloads=2
+ms=270011 fps=60.0 nodes=198 active_s=110.849999999995 swings=227 history=Recording reloads=2
+ms=300010 fps=60.0 nodes=198 active_s=137.650000000002 swings=291 history=Recording reloads=2
+wall_ms=300011 reloads=2 last_active=137.650000000002 errors=0

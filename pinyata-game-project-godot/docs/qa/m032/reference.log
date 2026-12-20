@@ -1,0 +1,36 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2647)
+2026-12-20T114857-12c6514ad07b632b casual/first seed=723 depletion 232.29s score=13823 xp=13823 L16 kills=424 escaped=0
+2026-12-20T114901-dfaaca26b7acf973 casual/first seed=2026 depletion 248.84s score=17676 xp=17676 L19 kills=489 escaped=0
+2026-12-20T114905-6618c474991d21ab casual/first seed=5014 depletion 256.37s score=18460 xp=18460 L20 kills=520 escaped=0
+2026-12-20T114910-4fd1d211d4ae5892 casual/first seed=119 depletion 232.55s score=19145 xp=19145 L20 kills=453 escaped=0
+2026-12-20T114914-4f74d6016b66c046 casual/power seed=723 depletion 162.07s score=5680 xp=5680 L9 kills=250 escaped=0
+2026-12-20T114916-949e7434dd896270 casual/power seed=2026 depletion 152.96s score=5322 xp=5322 L9 kills=230 escaped=0
+2026-12-20T114919-9eb94795a1a95c29 casual/power seed=5014 depletion 145.77s score=4980 xp=4980 L8 kills=233 escaped=0
+2026-12-20T114921-fac675f3754dec30 casual/power seed=119 depletion 147.62s score=4805 xp=4805 L8 kills=215 escaped=0
+2026-12-20T114923-184c5f2deb270fe2 competent/first seed=723 depletion 234.93s score=14002 xp=14002 L16 kills=432 escaped=0
+2026-12-20T114927-6e912135308768df competent/first seed=2026 depletion 243.77s score=16052 xp=16052 L18 kills=470 escaped=0
+2026-12-20T114931-0ceec071a978496d competent/first seed=5014 depletion 256.88s score=18399 xp=18399 L19 kills=520 escaped=0
+2026-12-20T114935-9713d720dd17453c competent/first seed=119 depletion 228.08s score=18899 xp=18899 L20 kills=441 escaped=0
+2026-12-20T114939-7ee957dff317488e competent/power seed=723 depletion 173.27s score=6315 xp=6315 L9 kills=275 escaped=0
+2026-12-20T114942-0d684bd3860be055 competent/power seed=2026 depletion 167.80s score=6109 xp=6109 L9 kills=261 escaped=0
+2026-12-20T114944-d3ef80d7f54ece4a competent/power seed=5014 depletion 139.68s score=4790 xp=4790 L8 kills=221 escaped=0
+2026-12-20T114947-b8496f52517d1f9d competent/power seed=119 depletion 143.73s score=4690 xp=4690 L8 kills=208 escaped=0
+2026-12-20T114949-3871512fb87bf11f expert/first seed=723 depletion 232.32s score=13872 xp=13872 L16 kills=425 escaped=0
+2026-12-20T114952-307a14e4fd20ef17 expert/first seed=2026 depletion 242.25s score=16230 xp=16230 L18 kills=468 escaped=0
+2026-12-20T114957-220c5c1632e72718 expert/first seed=5014 depletion 256.86s score=19046 xp=19046 L20 kills=523 escaped=0
+2026-12-20T115001-eac24080ab397894 expert/first seed=119 depletion 247.64s score=20713 xp=20713 L21 kills=493 escaped=0
+2026-12-20T115005-2f5d1b4fdb87d968 expert/power seed=723 depletion 173.83s score=6360 xp=6360 L9 kills=278 escaped=0
+2026-12-20T115008-796c66f5b6809db7 expert/power seed=2026 depletion 205.33s score=8911 xp=8911 L12 kills=356 escaped=0
+2026-12-20T115011-ff4c247b7dff4347 expert/power seed=5014 depletion 138.99s score=4725 xp=4725 L8 kills=218 escaped=0
+2026-12-20T115013-a95df79e0a8f8435 expert/power seed=119 depletion 143.83s score=4685 xp=4685 L8 kills=208 escaped=0
+History scripted matched=24 incomplete=0 rejected=0
+GROUP casual/first M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=242.51s deaths=4 cutoff=0 300s=0/4 600s=0/4
+GROUP casual/power M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=152.10s deaths=4 cutoff=0 300s=0/4 600s=0/4
+GROUP competent/first M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=240.92s deaths=4 cutoff=0 300s=0/4 600s=0/4
+GROUP competent/power M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=156.12s deaths=4 cutoff=0 300s=0/4 600s=0/4
+GROUP expert/first M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=244.77s deaths=4 cutoff=0 300s=0/4 600s=0/4
+GROUP expert/power M03.2-730f97b9b034a3d2 1434aaeb2688b93e adjusted=false limit=600 n=4 mean=165.50s deaths=4 cutoff=0 300s=0/4 600s=0/4
+Exported user://playtests/v1/exports/qa-reference.json

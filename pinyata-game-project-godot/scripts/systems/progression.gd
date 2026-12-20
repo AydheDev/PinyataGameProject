@@ -1,6 +1,9 @@
 ﻿extends RefCounted
 
 const Config = preload("res://scripts/systems/progression_settings.gd")
+const Links = preload("res://scripts/systems/build_links.gd")
+# Leave room for the next threshold and level even at the integer limit.
+const MAX_XP := 9223372036854775807 - Config.COST_LIMIT
 var config: Config
 var xp := 0
 var level := 1
@@ -18,13 +21,19 @@ func _init(settings: Config, seed_value: int) -> void:
 	_rng.seed = seed_value
 
 func earn(points: int, extra_choices := 0) -> void:
-	xp += maxi(0, points)
-	pending += maxi(0, extra_choices)
+	xp += clampi(points, 0, MAX_XP - xp)
+	pending += clampi(extra_choices, 0, MAX_XP - pending)
 	while xp >= next_level_xp:
-		level_floor = next_level_xp
-		level += 1
-		next_level_xp += config.cost(level)
-		pending += 1
+		var cost := config.cost(level + 1)
+		var awards := 1
+		if cost == config.ceiling():
+			# Past the plateau even a very large award takes a single step.
+			@warning_ignore("integer_division")
+			awards += (xp - next_level_xp) / cost
+		level += awards
+		next_level_xp += awards * cost
+		level_floor = next_level_xp - cost
+		pending += mini(awards, MAX_XP - pending)
 	_offer()
 
 func _eligible(perk: Resource) -> bool:
@@ -76,6 +85,10 @@ func _offer() -> void:
 		var perk: Resource = pool.pop_at(index)
 		choices.append({"id": perk.id, "title": perk.title, "description": perk.description,
 			"scope": perk.scope, "rank": ranks.get(perk.id, 0) + 1, "limit": perk.limit})
+		choices.back().merge(Links.hint(config, ranks, perk.id))
+
+func active_links() -> PackedStringArray:
+	return Links.names(config, ranks)
 
 func choose(id: StringName) -> bool:
 	for card in choices:

@@ -2,6 +2,7 @@
 
 const Bat = preload("res://scripts/player/bat.gd")
 const Hit = preload("res://scripts/entities/hit.gd")
+const Chain = preload("res://scripts/entities/chain.gd")
 const Settings = preload("res://scripts/core/settings.gd")
 const DEFAULT_COMBAT = preload("res://resources/configuration/combat.tres")
 const MAX_SWINGS := 128
@@ -88,7 +89,7 @@ static func forecast(settings: Settings, bat: Dictionary, rows: Array,
 	var maximum := 0.0
 	var bonus_hp := 0.0
 	for row in rows:
-		if row.get("kind", &"") == &"positive":
+		if row.get("is_parcel", row.get("kind", &"") == &"positive"):
 			bonus_hp += row.remaining_hp
 			continue
 		total += row.remaining_hp
@@ -124,19 +125,37 @@ static func forecast(settings: Settings, bat: Dictionary, rows: Array,
 		var boosted: bool = swings == 0 and bat.get("armed", false)
 		var radius: float = bat.get("move_radius", settings.impact_radius)
 		var multiplier: float = bat.get("move_damage_multiplier", 1.0)
+		var links := {}
 		if boosted:
 			radius = bat.get("radius", radius * combat.boosted_radius)
 			multiplier *= combat.boosted_damage
 		if predict.is_valid():
 			var stats: Dictionary = predict.call(at, false)
+			if boosted:
+				links = stats.get("links", {})
 			radius *= stats.radius
 			multiplier *= stats.damage
 		motion = _choose(active, motion, at - previous, aims, settings, radius, multiplier, combat)
 		var hit := false
+		var source: Target
+		var pool := []
+		var by_id := {}
 		for target in active:
 			var amount := target.useful(settings, motion.position, radius, multiplier, combat)
 			hit = hit or amount > 0
 			target.hp -= amount
+			if links.get("jumps", 0) > 0:
+				if amount <= 0:
+					pool.append({"id": target.id, "position": target.point, "hp": target.hp, "weak": target.weak})
+					by_id[target.id] = target
+				elif target.hp <= 0:
+					var distance := target.point.distance_to(motion.position)
+					if source == null or distance < source.point.distance_to(motion.position) or (
+							distance == source.point.distance_to(motion.position) and target.id < source.id):
+						source = target
+		if source != null:
+			for arc in Chain.trace(links, source.point, pool):
+				by_id[arc.id].hp -= arc.useful
 		if trace:
 			contacts.append({"time": at, "center": motion.position, "aim": motion.target,
 				"velocity": motion.velocity, "boosted": boosted, "radius": radius,

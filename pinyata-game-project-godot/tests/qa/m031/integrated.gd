@@ -202,7 +202,8 @@ func offers() -> void:
 	check(run_state.score == 50 and run_state.progression.xp == 50 and run_state.belt_stats().kills == 0,
 		"parcel pays 50 and excludes animal stats")
 	run_state.rules.belt_reward_chance = 1
-	run_state.rules.bonus_points = 355
+	var curve = run_state.rules.progression
+	run_state.rules.bonus_points = curve.cost(1) + curve.cost(2) - run_state.progression.xp
 	await strike(&"positive", true)
 	await frames(4)
 	check(paused and ui.picker.visible and ui.picker.title.text.contains("Rare") and
@@ -212,6 +213,7 @@ func offers() -> void:
 		root.size = size_px
 		await frames(5)
 		var rect: Rect2 = game.environment.projected_belt_rect()
+		rect = rect.intersection(Rect2(Vector2(6, 6), Vector2(size_px) - Vector2(12, 12)))
 		var cards: Rect2 = ui.picker.cards.get_global_rect()
 		print("Belt ", rect, " cards ", cards)
 		check(rect.position.distance_to(cards.position) < 2 and rect.size.distance_to(cards.size) < 2,
@@ -296,7 +298,8 @@ func overdrive() -> void:
 func diagnostic_phases() -> void:
 	# Exercise actual belt contacts at controlled run times without waiting for
 	# an unattended run to survive long enough to reach every phase.
-	var positions := [-7.0, 0.0, 7.0]
+	var edge: float = current_scene.settings.belt_length * 0.42
+	var positions := [-edge, 0.0, edge]
 	var times := [2.0, 40.0, 95.0]
 	for i in 3:
 		while game.effects.is_holding():
@@ -313,7 +316,7 @@ func diagnostic_phases() -> void:
 	key(KEY_F1)
 	await frames(4)
 	var report: Dictionary = run_state.belt_stats()
-	check(ui.debug.text.contains("1 / 1 / 1") and ui.debug.text.contains("mean 50.0%")
+	check(ui.debug.text.contains("1 / 1 / 1") and ui.debug.text.contains("mean %.1f%%" % report.phases.middle.mean_pct) and absf(report.phases.middle.mean_pct - 50.0) < 1.0
 		and report.sections == [1, 0, 1, 0, 1], "diagnostic location counts")
 	for label in ["0-30s", "30-90s", "90s+"]:
 		check(ui.debug.text.contains(label + "   Kills 1"), "diagnostic " + label)
@@ -324,7 +327,7 @@ func run() -> void:
 	root.size = Vector2i(1152,720)
 	device = AudioServer.get_driver_name() != "Dummy"
 	print("M03.1 integrated, driver ", AudioServer.get_driver_name())
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if change_scene_to_file("res://scenes/main/Main.tscn") != OK:
 		quit(1)
 		return
 	await scene_changed

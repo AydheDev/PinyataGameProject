@@ -164,7 +164,7 @@ func perks() -> void:
 	for i in 2:
 		f.belt.swing_resolved.emit({"swing_id": i, "animal_hit": true, "kills": []})
 	f.belt.swing_resolved.emit({"swing_id": 2, "animal_hit": false, "kills": []})
-	check(s.effective_stats().damage == 9.0 and s.effective_stats().triggers.has(&"quake"), "Nth ready through miss")
+	check(s.effective_stats().damage == 6.0 and s.effective_stats().triggers.has(&"quake"), "Nth ready through miss")
 	var frozen := s.hud()
 	var preview := s.preview(&"reach", &"smash")
 	check(preview.radius > s.effective_stats().radius and frozen == s.hud(),
@@ -173,8 +173,8 @@ func perks() -> void:
 	var rows := [{"id": 44, "weak": false, "position": Vector2.ZERO, "velocity": Vector2.ZERO,
 		"remaining_hp": 100.0, "max_hp": 100.0, "exit_s": 1.2}]
 	var forecast := s.forecast(bat, rows, &"smash", true)
-	check(forecast.swings == 2 and forecast.achievable == 36.0
-		and forecast.contacts[0].radius == 2 * f.settings.impact_radius, "one predicted trigger")
+	check(forecast.swings == 2 and forecast.achievable == 27.0
+		and forecast.contacts[0].radius == 1.25 * f.settings.impact_radius, "one predicted trigger")
 	check(forecast == s.forecast(bat, rows, &"smash", true) and frozen == s.hud()
 		and rows[0].remaining_hp == 100 and bat == f.bat.snapshot(), "pure forecast and preview")
 	var result := {"swing_id": 3, "mode": &"smash", "animal_hit": true, "kills": []}
@@ -189,8 +189,8 @@ func perks() -> void:
 func limits() -> void:
 	var config = Rules.new().progression.duplicate(true)
 	var p := Progression.new(config, 177)
-	check(config.cost(1) == 160 and config.cost(2) == 245 and config.cost(3) > 245
-		and config.cost(10) == 1200 and config.cost(500) == 1200, "rising XP with plateau")
+	check(config.cost(1) == 160 and config.cost(2) == 288 and config.cost(3) > 288
+		and config.cost(10) == 9385 and config.cost(500) == 12000, "rising XP with plateau")
 	var reach = config.perks[1]
 	var first := p.draw_weight(reach)
 	p.ranks[reach.id] = 1

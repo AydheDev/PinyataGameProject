@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/FactoryFloor.tscn" id="Floor"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/MixerVat.tscn" id="Vat"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/ConveyorSupport.tscn" id="Support"]
+
+[node name="FactoryScenery" type="Node3D"]
+
+[node name="Floor" parent="." instance=ExtResource("Floor")]
+position = Vector3(0, -1.2, 0)
+
+[node name="NorthVat" parent="." instance=ExtResource("Vat")]
+position = Vector3(-8.4, -1.73, -4.95)
+
+[node name="SouthVat" parent="." instance=ExtResource("Vat")]
+position = Vector3(8.4, -1.73, -4.95)
+phase_offset_radians = 3.141592653589793
+
+[node name="NorthSupport1" parent="." instance=ExtResource("Support")]
+position = Vector3(-6.18, -1.2, -6.75)
+
+[node name="NorthSupport2" parent="." instance=ExtResource("Support")]
+position = Vector3(-6.18, -1.2, -2.25)
+
+[node name="NorthSupport3" parent="." instance=ExtResource("Support")]
+position = Vector3(-6.18, -1.2, 2.25)
+
+[node name="NorthSupport4" parent="." instance=ExtResource("Support")]
+position = Vector3(-6.18, -1.2, 6.75)
+
+[node name="SouthSupport1" parent="." instance=ExtResource("Support")]
+position = Vector3(6.18, -1.2, -6.75)
+
+[node name="SouthSupport2" parent="." instance=ExtResource("Support")]
+position = Vector3(6.18, -1.2, -2.25)
+
+[node name="SouthSupport3" parent="." instance=ExtResource("Support")]
+position = Vector3(6.18, -1.2, 2.25)
+
+[node name="SouthSupport4" parent="." instance=ExtResource("Support")]
+position = Vector3(6.18, -1.2, 6.75)

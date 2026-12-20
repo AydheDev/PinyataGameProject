@@ -1,0 +1,317 @@
+﻿{
+    "build":  "M03.2-95ee282033e8359c",
+    "engine":  "4.8-stable (official)",
+    "protocol":  "main-60-v1",
+    "preset":  "candidate",
+    "physics_hz":  60,
+    "tuning_id":  "86084ccebde94f15",
+    "tuning":  {
+                   "game":  {
+                                "belt_width":  12.0,
+                                "belt_length":  13.5,
+                                "belt_speed":  3.0,
+                                "spawn_interval":  0.82,
+                                "bird_weight":  40,
+                                "donkey_weight":  47,
+                                "turtle_weight":  13,
+                                "cluster_chance":  0.45,
+                                "swing_interval":  0.61,
+                                "tracking_response":  0.1,
+                                "impact_radius":  2.15,
+                                "max_damage":  3.0,
+                                "edge_fraction":  0.2,
+                                "power":  1.0,
+                                "bird_hp":  0.5,
+                                "donkey_hp":  3.25,
+                                "turtle_hp":  8.0,
+                                "spawn_health_exponent":  0.5,
+                                "candy_count":  [
+                                                    15,
+                                                    30
+                                                ],
+                                "candy_lifetime":  "(1.0, 2.0)",
+                                "shake_limit_m":  0.15,
+                                "shake_m_per_excess":  0.035,
+                                "shake_duration":  0.16,
+                                "at_risk_fraction":  0.1
+                            },
+                   "combat":  {
+                                  "buffer_seconds":  0.12,
+                                  "post_seconds":  0.1,
+                                  "boosted_damage":  1.65,
+                                  "boosted_radius":  1.35,
+                                  "positive_hp":  3.0,
+                                  "positive_start":  0.04,
+                                  "positive_end":  0.1,
+                                  "ramp_seconds":  90.0
+                              },
+                   "population_combat":  {
+                                             "buffer_seconds":  0.12,
+                                             "post_seconds":  0.1,
+                                             "boosted_damage":  1.65,
+                                             "boosted_radius":  1.35,
+                                             "positive_hp":  3.0,
+                                             "positive_start":  0.04,
+                                             "positive_end":  0.1,
+                                             "ramp_seconds":  90.0
+                                         },
+                   "encounters":  {
+                                      "preset":  "staged",
+                                      "kinds":  [
+                                                    "bird",
+                                                    "donkey",
+                                                    "turtle"
+                                                ],
+                                      "reference":  [
+                                                        40,
+                                                        47,
+                                                        13
+                                                    ],
+                                      "schedule":  {
+                                                       "kinds":  [
+                                                                     "bird",
+                                                                     "donkey",
+                                                                     "turtle"
+                                                                 ],
+                                                       "opening":  [
+                                                                       40.0,
+                                                                       47.0,
+                                                                       13.0
+                                                                   ],
+                                                       "middle":  [
+                                                                      32.0,
+                                                                      48.0,
+                                                                      20.0
+                                                                  ],
+                                                       "late":  [
+                                                                    25.0,
+                                                                    45.0,
+                                                                    30.0
+                                                                ],
+                                                       "opening_hold_s":  6.0,
+                                                       "middle_s":  30.0,
+                                                       "late_s":  90.0,
+                                                       "interpolation":  "smoothstep",
+                                                       "tickets":  100
+                                                   }
+                                  },
+                   "hit_stop":  {
+                                    "single_s":  0.06,
+                                    "max_s":  0.15
+                                },
+                   "physics_hz":  60,
+                   "survival":  {
+                                    "preset":  0,
+                                    "bird_points":  10,
+                                    "donkey_points":  20,
+                                    "turtle_points":  30,
+                                    "bonus_points":  50,
+                                    "capacity":  150.0,
+                                    "start_fraction":  1.0,
+                                    "initial_drain":  9.0,
+                                    "drain_growth":  0.09,
+                                    "drain_acceleration":  0.00034,
+                                    "belt_reward_chance":  0.04,
+                                    "bird_theft":  5,
+                                    "donkey_theft":  10,
+                                    "turtle_theft":  15,
+                                    "progression":  {
+                                                        "first_cost":  160,
+                                                        "max_cost":  12000,
+                                                        "early_steps":  3,
+                                                        "middle_steps":  4,
+                                                        "early_growth":  1.8,
+                                                        "middle_growth":  1.55,
+                                                        "late_growth":  1.32,
+                                                        "legacy_curve":  false,
+                                                        "cost_growth":  85,
+                                                        "cost_exponent":  1.35,
+                                                        "reference_catalogue":  null,
+                                                        "repeat_factor":  0.55,
+                                                        "tag_weights":  {
+                                                                            "damage":  1.0,
+                                                                            "area":  1.0,
+                                                                            "speed":  1.0,
+                                                                            "candy":  1.0
+                                                                        },
+                                                        "tag_limits":  {
+                                                                           "damage":  5,
+                                                                           "area":  3,
+                                                                           "speed":  2,
+                                                                           "candy":  3
+                                                                       },
+                                                        "parents":  {
+                                                                        "bat":  "player",
+                                                                        "smash":  "bat"
+                                                                    },
+                                                        "perks":  [
+                                                                      {
+                                                                          "id":  "batter",
+                                                                          "title":  "Heavy Hitter",
+                                                                          "description":  "Add 25% base damage to Smash.",
+                                                                          "scope":  "bat",
+                                                                          "limit":  3,
+                                                                          "weight":  1.0,
+                                                                          "tags":  [
+                                                                                       "damage"
+                                                                                   ],
+                                                                          "every":  0,
+                                                                          "add":  {
+                                                                                      "damage":  0.25
+                                                                                  },
+                                                                          "multiply":  {
+
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "reach",
+                                                                          "title":  "Long Barrel",
+                                                                          "description":  "Add 12% base radius to Smash.",
+                                                                          "scope":  "bat",
+                                                                          "limit":  3,
+                                                                          "weight":  1.0,
+                                                                          "tags":  [
+                                                                                       "area"
+                                                                                   ],
+                                                                          "every":  0,
+                                                                          "add":  {
+                                                                                      "radius":  0.12
+                                                                                  },
+                                                                          "multiply":  {
+
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "yield",
+                                                                          "title":  "Sweet Tooth",
+                                                                          "description":  "Add 10% base candy per animal.",
+                                                                          "scope":  "player",
+                                                                          "limit":  3,
+                                                                          "weight":  1.0,
+                                                                          "tags":  [
+                                                                                       "candy"
+                                                                                   ],
+                                                                          "every":  0,
+                                                                          "add":  {
+                                                                                      "points":  0.1
+                                                                                  },
+                                                                          "multiply":  {
+
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "rhythm",
+                                                                          "title":  "Quick Hands",
+                                                                          "description":  "Swing 15% faster per rank.",
+                                                                          "scope":  "bat",
+                                                                          "limit":  2,
+                                                                          "weight":  1.0,
+                                                                          "tags":  [
+                                                                                       "speed"
+                                                                                   ],
+                                                                          "every":  0,
+                                                                          "add":  {
+                                                                                      "speed":  0.15
+                                                                                  },
+                                                                          "multiply":  {
+
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "smash_core",
+                                                                          "title":  "Anvil",
+                                                                          "description":  "Double Smash damage.",
+                                                                          "scope":  "smash",
+                                                                          "limit":  1,
+                                                                          "weight":  0.45,
+                                                                          "tags":  [
+                                                                                       "damage"
+                                                                                   ],
+                                                                          "every":  0,
+                                                                          "add":  {
+
+                                                                                  },
+                                                                          "multiply":  {
+                                                                                           "damage":  2
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "jackpot",
+                                                                          "title":  "Jackpot",
+                                                                          "description":  "Every fifth animal contact pays triple candy.",
+                                                                          "scope":  "player",
+                                                                          "limit":  1,
+                                                                          "weight":  0.45,
+                                                                          "tags":  [
+                                                                                       "candy"
+                                                                                   ],
+                                                                          "every":  5,
+                                                                          "add":  {
+
+                                                                                  },
+                                                                          "multiply":  {
+                                                                                           "points":  3
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "quake",
+                                                                          "title":  "Earthquake",
+                                                                          "description":  "Every third Smash hit deals double damage with 25% more radius.",
+                                                                          "scope":  "smash",
+                                                                          "limit":  1,
+                                                                          "weight":  0.45,
+                                                                          "tags":  [
+                                                                                       "area",
+                                                                                       "damage"
+                                                                                   ],
+                                                                          "every":  3,
+                                                                          "add":  {
+
+                                                                                  },
+                                                                          "multiply":  {
+                                                                                           "damage":  2,
+                                                                                           "radius":  1.25,
+                                                                                           "effect":  1.6
+                                                                                       }
+                                                                      },
+                                                                      {
+                                                                          "id":  "frenzy",
+                                                                          "title":  "Drum Roll",
+                                                                          "description":  "Every fourth animal contact deals 2.5 times the damage.",
+                                                                          "scope":  "bat",
+                                                                          "limit":  1,
+                                                                          "weight":  0.45,
+                                                                          "tags":  [
+                                                                                       "damage"
+                                                                                   ],
+                                                                          "every":  4,
+                                                                          "add":  {
+
+                                                                                  },
+                                                                          "multiply":  {
+                                                                                           "damage":  2.5,
+                                                                                           "effect":  1.8
+                                                                                       }
+                                                                      }
+                                                                  ]
+                                                    },
+                                    "overflow_burn":  42.0,
+                                    "burn_growth":  0.17,
+                                    "escalation_seconds":  15.0,
+                                    "extra_animal_rate":  0.15,
+                                    "refill_fraction":  0.22,
+                                    "speed_multiplier":  1.4,
+                                    "radius_multiplier":  1.35,
+                                    "effect_multiplier":  1.6,
+                                    "animal_multiplier":  1.5,
+                                    "opening_interval_multiplier":  1.45,
+                                    "final_interval_multiplier":  0.9,
+                                    "first_arrival_delay_s":  1.0,
+                                    "opening_hold_s":  6.0,
+                                    "ramp_seconds":  48.0,
+                                    "density_doubling_s":  180.0,
+                                    "bonus_onset_s":  8.0,
+                                    "bonus_share":  0.1
+                                }
+               }
+}

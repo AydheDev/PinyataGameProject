@@ -1,10 +1,12 @@
 ﻿extends Node3D
 
-const Burst = preload("res://scripts/effects/burst.gd")
+const Catalogue = preload("res://scripts/entities/asset_catalogue.gd")
+var catalogue: Catalogue
+# Only for pre-catalogue component fixtures. A PackedScene back-reference
+# here would create a circular dependency with the catalogue.
+@export_storage var standalone_catalogue_path: String
 const Shapes = preload("res://ToyShapes.gd")
 const Settings = preload("res://scripts/core/settings.gd")
-const Animal = preload("res://scenes/effects/AnimalVisual.tscn")
-const Prop = preload("res://scripts/entities/obstacle_visual.gd")
 const Factory = preload("res://scripts/environment/factory.gd")
 const MAX_POSES := 24
 @export_range(0.025, 0.1) var single_hold := 0.06
@@ -16,7 +18,8 @@ var waiting: Node3D
 var last_swing := -1
 var last_upgrade := -1
 var accents: Node3D
-var audio := preload("res://scripts/audio/factory_audio.gd").new()
+const Audio = preload("res://scripts/audio/factory_audio.gd")
+@export var audio: Audio
 var theft_view: Callable
 var last_window := -1
 var hold_left := 0.0
@@ -24,18 +27,25 @@ var hold_duration := 0.0
 
 var settings: Settings
 var shapes := Shapes.new()
-var bursts := Node3D.new()
-var flashes := Node3D.new()
+var bursts: Node3D
+var flashes: Node3D
 @export_range(1,32) var max_bursts := 12
 
-func setup(main: Node) -> void:
+func setup(main: Node) -> bool:
+	if catalogue == null and not standalone_catalogue_path.is_empty():
+		catalogue = load(standalone_catalogue_path)
+	if catalogue == null or catalogue.burst_scene == null or audio == null:
+		push_error("Assign Effects > Audio and a level Catalogue with Burst Scene.")
+		return false
 	source = main
 	settings = main.settings
+	bursts = Node3D.new()
+	flashes = Node3D.new()
 	add_child(bursts)
 	add_child(flashes)
-	add_child(audio)
 	main.impact.connect(impact)
 	main.destroyed.connect(destroyed)
+	return true
 
 func make_room(group: Node3D,limit: int) -> void:
 	if group.get_child_count() >= limit:
@@ -66,7 +76,7 @@ func destroyed(_id: int,_kind: StringName,point: Vector2,_excess: float) -> void
 
 func _spawn_burst(point: Vector2, power: float) -> void:
 	make_room(bursts,max_bursts)
-	var burst := Burst.new()
+	var burst: Node3D = catalogue.burst_scene.instantiate()
 	bursts.add_child(burst)
 	burst.position = Vector3(point.x,0,point.y)
 	burst.start(settings.candy_count,settings.candy_lifetime, power)
@@ -125,10 +135,13 @@ func present_upgrade(result: Dictionary) -> void:
 
 func _present_contact(result: Dictionary) -> void:
 	cue.hide()
-	var kills: Array = result.kills.filter(func(row): return row.kind in [&"bird", &"donkey", &"turtle", &"positive"])
+	var kills: Array = result.kills
 	factory.contact_shake(result.useful_damage, kills.size(), result.excess)
 	var radius: float = result.get("radius", settings.impact_radius)
 	_flash(result.center, radius, result.boosted, result.get("late", false))
+	for row in result.get("hits", []):
+		if row.has("arc_from"):
+			_link_flash(row.arc_from, row.position)
 	audio.play_cue(&"boost" if result.boosted else &"hit", &"impact")
 	if result.get("overdrive", false):
 		_pulse(result.center, minf(radius, 5.0), "ff86cc")
@@ -138,16 +151,19 @@ func _present_contact(result: Dictionary) -> void:
 	var count := mini(kills.size(), MAX_POSES - waiting.get_child_count())
 	for i in count:
 		var row: Dictionary = kills[i]
-		var visual: Node3D
-		if row.kind == &"positive":
-			visual = Prop.new()
-		else:
-			visual = Animal.instantiate()
+		var entry := catalogue.find_actor(row.kind)
+		if entry == null:
+			push_error("Missing Catalogue visual for destroyed actor '%s'." % row.kind)
+			continue
+		var visual: Node3D = entry.visual_scene.instantiate()
 		waiting.add_child(visual)
-		visual.configure(row.kind)
 		var point: Vector2 = row.position
-		visual.global_transform = row.get("visual_transform", Transform3D(Basis.IDENTITY, Vector3(point.x, 0, point.y)))
-		visual.set_damage(1.0 - float(row.get("before", 1)) / maxf(0.001, row.get("max_hp", 1)))
+		if row.has("visual_transform"):
+			visual.global_transform = row.visual_transform
+		else:
+			visual.position = Vector3(point.x, 0, point.y)
+		if visual.has_method("set_damage"):
+			visual.set_damage(1.0 - float(row.get("before", 1)) / maxf(0.001, row.get("max_hp", 1)), false)
 		visual.set_meta("point", point)
 		visual.set_meta("power", clampf(result.get("effect_scale", 1.0), 0.7, 2.0))
 		visual.scale *= 1.18
@@ -203,6 +219,27 @@ func reset_feedback() -> void:
 @export_range(0.1, 8.0) var spoil_radius := 2.8
 const ACCENT_LIMIT := 16
 
+# A local-space bolt joins actual contact points. No timers deal damage.
+func _link_flash(origin: Vector2, target: Vector2) -> void:
+	make_room(accents, ACCENT_LIMIT)
+	var bolt := Node3D.new()
+	accents.add_child(bolt)
+	bolt.position = Vector3(origin.x, 0.42, origin.y)
+	bolt.rotation.y = -(target - origin).angle()
+	var length := origin.distance_to(target)
+	var previous := Vector2.ZERO
+	for i in range(1, 5):
+		var next := Vector2(length * i / 4.0, 0 if i == 4 else (0.12 if i % 2 else -0.12))
+		var middle := (previous + next) * 0.5
+		var ray := shapes.box(bolt, Vector3(middle.x, 0, middle.y),
+			Vector3(previous.distance_to(next) + 0.04, 0.08, 0.09), "83fff4" if i % 2 else "fff693")
+		ray.rotation.y = -(next - previous).angle()
+		previous = next
+	var tween := bolt.create_tween()
+	tween.tween_property(bolt, "scale", Vector3(1, 0.01, 0.01), 0.14).set_delay(0.07)
+	tween.tween_callback(bolt.queue_free)
+	_pulse(target, 0.72, "83fff4")
+
 func _pulse(point: Vector2, radius: float, color: String) -> void:
 	make_room(accents, ACCENT_LIMIT)
 	var ring := shapes.ring(accents, 1.0, 0.055, color)
@@ -227,7 +264,7 @@ func present_theft(exit_position: Vector2, kind: StringName, score_loss: int, re
 		return
 	audio.play_cue(&"theft", &"theft")
 	if theft_view.is_valid():
-		var pixel := factory.stable_camera().unproject_position(Vector3(exit_position.x, 0.45, exit_position.y))
+		var pixel := factory.project_belt_point(exit_position, 0.45)
 		theft_view.call(pixel, kind, score_loss, reserve_loss)
 
 func present_theft_event(event: Dictionary) -> void:

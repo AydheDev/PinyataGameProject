@@ -14,16 +14,20 @@ outer_radius = 1.013
 rings = 64
 ring_segments = 6
 
-[node name="Bat" type="Node3D"]
+[node name="Bat" type="Node3D" node_paths=PackedStringArray("grip", "visual", "radius_guide", "contact_probe")]
 script = ExtResource("1")
+preview_scene = ExtResource("2")
+grip = NodePath("Grip")
+visual = NodePath("Grip/BatVisual")
+radius_guide = NodePath("Radius")
+contact_probe = NodePath("Grip/Contact")
 
 [node name="Grip" type="Node3D" parent="."]
-position = Vector3(0, 0.72, 2.15)
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0.72, 2.15)
 
 [node name="BatVisual" parent="Grip" instance=ExtResource("2")]
 
 [node name="Contact" type="Marker3D" parent="Grip"]
-position = Vector3(0, 2.15, 0)
 
 [node name="Radius" type="MeshInstance3D" parent="."]
 visible = false

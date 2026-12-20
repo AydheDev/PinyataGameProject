@@ -1,0 +1,8 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/encounter_schedule.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+middle = PackedFloat64Array(36, 48, 16)
+late_s = 135.0

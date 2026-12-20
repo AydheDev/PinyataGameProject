@@ -1,20 +1,22 @@
 ﻿extends Node3D
 
-const FactoryScene = preload("res://scenes/environment/Environment.tscn")
-const PopulationScene = preload("res://scenes/entities/Population.tscn")
-const BatScene = preload("res://scenes/player/Bat.tscn")
-const EffectsScene = preload("res://scenes/effects/Effects.tscn")
+const FactoryScript = preload("res://scripts/environment/factory.gd")
+const PopulationScript = preload("res://scripts/entities/population.gd")
+const BatScript = preload("res://scripts/player/bat.gd")
+const EffectsScript = preload("res://scripts/effects/effects.gd")
 const Capacity = preload("res://scripts/systems/capacity.gd")
 const Survival = preload("res://scripts/systems/survival.gd")
 const SAMPLE_SECONDS := 0.25
 const LOAD_WINDOW := 120 # 30 seconds at four samples per second.
 
 var main: Node
-var environment := FactoryScene.instantiate()
-var population := PopulationScene.instantiate()
-var bat := BatScene.instantiate()
-var effects := EffectsScene.instantiate()
+@export var environment: FactoryScript
+@export var simulation: Node3D
+@export var population: PopulationScript
+@export var bat: BatScript
+@export var effects: EffectsScript
 var survival := Survival.new()
+var monitor := preload("res://scripts/diagnostics/recorder.gd").new()
 var review: CanvasLayer
 var _cached := {}
 var _until_sample := 0.0
@@ -22,21 +24,70 @@ var _load_history: Array[Vector2] = []
 var _hp_sum := 0.0
 var _useful_sum := 0.0
 
-func setup(owner_main: Node) -> void:
+func _ready() -> void:
+	set_physics_process(false)
+
+# Keep the placed instances (including edited children) unless the level
+# selected another component scene. Never edit the shared PackedScene.
+func _component(placed: Node3D, selected: PackedScene, contract: Script) -> Node3D:
+	if not selected.resource_path.is_empty() and placed.scene_file_path == selected.resource_path:
+		return placed
+	var replacement := selected.instantiate()
+	if not is_instance_of(replacement, contract):
+		push_error("Catalogue %s must use %s or a derived controller." % [placed.name, contract.resource_path])
+		if replacement != null:
+			replacement.free()
+		return null
+	var index := placed.get_index()
+	replacement.name = placed.name
+	simulation.remove_child(placed)
+	placed.queue_free()
+	simulation.add_child(replacement)
+	simulation.move_child(replacement, index)
+	return replacement
+
+func setup(owner_main: Node) -> bool:
 	main = owner_main
-	review = main.get_node("Review")
+	review = main.review
+	if environment == null or simulation == null or population == null or bat == null or effects == null:
+		push_error("World needs Environment, Simulation, Population, Bat and Effects references.")
+		return false
+	for actor in [population, bat, effects]:
+		if actor.get_parent() != simulation:
+			push_error("World requires Population, Bat and Effects directly under Simulation.")
+			return false
+	bat = _component(bat, main.catalogue.bat_scene, BatScript)
+	effects = _component(effects, main.catalogue.effects_scene, EffectsScript)
+	if bat == null or effects == null:
+		return false
+	bat.catalogue = main.catalogue
+	population.catalogue = main.catalogue
+	effects.catalogue = main.catalogue
+	bat.combat = main.combat
+	population.combat = main.combat
+	population.encounter_schedule = main.encounters
 	population.spawn_seed = main.settings.run_seed
+	var preset: String = main.playtest.get("preset", "candidate")
+	if preset in ["reference", "systems"]:
+		population.encounter_preset = &"reference"
 	# Only Assembly drives the bat. Pausing Bat directly would settle an open late window.
 	bat.process_mode = Node.PROCESS_MODE_ALWAYS
-	for component in [environment, population, bat, effects]:
-		add_child(component)
-		component.setup(main)
-	# Factory restores its base projection first on every resize.
-	get_viewport().size_changed.connect(_fit_play_area)
-	_fit_play_area()
+	var use_balance_size: bool = main.dimensions_from_balance or preset in ["reference", "systems"]
+	if not environment.setup(main, use_balance_size):
+		return false
+	simulation.global_transform = environment.belt_transform
+	if not population.setup(main) or not bat.setup(main) or not effects.setup(main):
+		return false
+	get_viewport().size_changed.connect(_update_picker_bounds)
+	_update_picker_bounds()
 	main.aim_requested.connect(_aim)
 	main.radius_changed.connect(bat.set_radius_visible)
-	survival.setup(population)
+	var rules: Survival.Rules = main.survival_rules
+	if preset in ["reference", "encounters"]:
+		rules = Survival.Rules.new()
+		rules.preset = Survival.Rules.Preset.REFERENCE
+	var initial: Dictionary = monitor.initial_settings(self)
+	survival.setup(population, rules, true, 0, main.catalogue)
 	population.bind_combat(bat, survival)
 	effects.bind_environment(environment)
 	effects.theft_view = review.flow.show_theft
@@ -47,27 +98,24 @@ func setup(owner_main: Node) -> void:
 	population.belt_reward.connect(review.picker.notify_belt_reward)
 	review.picker.selected.connect(_choose)
 	main.tuning_changed.connect(_sample)
+	monitor.attach(self, main.playtest, initial)
 	_sample()
+	set_physics_process(true)
+	return true
 
-func _fit_play_area() -> void:
+func _update_picker_bounds() -> void:
+	if not is_inside_tree():
+		return
 	var screen := get_viewport().get_visible_rect().size
 	if screen.x <= 0 or screen.y <= 0:
 		return
-	var area: Rect2 = review.play_area(screen)
-	var camera: Camera3D = environment.stable_camera()
-	var deck_height: float = main.settings.belt_width * absf(sin(camera.rotation.x)) + 1.6
-	var pixels_per_meter := minf(area.size.x / (main.settings.belt_length + 1.5), area.size.y / deck_height)
-	var size := maxf(camera.size, screen.y / pixels_per_meter)
-	var offset := (area.get_center() - screen * 0.5) * size / screen.y
-	var origin := camera.position - camera.basis.x * offset.x + camera.basis.y * offset.y
-	for view in [camera, environment.render]:
-		view.size = size
-		view.position = origin
+	environment.stable.sync_lens()
 	review.picker.set_belt_rect(environment.projected_belt_rect())
 
 func _choose(id: StringName) -> void:
 	if not is_inside_tree() or not survival.waiting_for_choice() or not survival.choose(id):
 		return
+	monitor.chosen(id)
 	review.sync_offer()
 	if not survival.waiting_for_choice():
 		get_tree().paused = false
@@ -80,6 +128,10 @@ func _check_run() -> bool:
 		bat.cancel_primary()
 		main.clear_pointers()
 		review.sync_offer()
+		if survival.game_over:
+			monitor.finish("loss")
+		else:
+			monitor.offer()
 		get_tree().paused = true
 		return false
 	return true
@@ -104,12 +156,15 @@ func forward_primary(event: InputEvent, blocked: bool) -> void:
 func _physics_process(delta: float) -> void:
 	if not _check_run():
 		return
-	if effects.advance_feedback(delta):
+	var holding: bool = effects.advance_feedback(delta)
+	monitor.block("hit_stop", holding)
+	if holding:
 		bat.advance_hold(delta)
 		_present_beat(delta)
 		_check_run()
 		return
 	population.advance_production(delta)
+	monitor.production()
 	if not _check_run():
 		return
 	environment.advance(delta)

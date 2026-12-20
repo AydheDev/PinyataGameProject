@@ -1,6 +1,10 @@
 extends Node3D
 
-const COLORS := ["ff4e7a","29c6c4","ffd24e","aa80ee","ff843f"]
+## Optional meshes share the per-piece tint material. Empty slots use the original shapes.
+@export var candy_mesh: Mesh
+@export var paper_mesh: Mesh
+@export var palette := PackedColorArray([Color("ff4e7a"), Color("29c6c4"), Color("ffd24e"), Color("aa80ee"), Color("ff843f")])
+@export_range(0, 32) var paper_count := 8
 var rng := RandomNumberGenerator.new()
 var velocity := PackedVector3Array()
 var positions := PackedVector3Array()
@@ -33,15 +37,20 @@ func start(counts: Vector2i,times: Vector2, power := 1.0) -> void:
 	var energy := clampf(power, 0.7, 2.0)
 	if energy > 1:
 		candy = mini(42, roundi(candy * energy))
-	var sweet := CylinderMesh.new()
-	sweet.radial_segments = 8
-	sweet.top_radius = 0.105
-	sweet.bottom_radius = 0.105
-	sweet.height = 0.13
-	batch(sweet,candy)
-	var confetti := BoxMesh.new()
-	confetti.size = Vector3(0.19,0.024,0.31)
-	batch(confetti,8)
+	if candy_mesh == null:
+		var sweet := CylinderMesh.new()
+		sweet.radial_segments = 8
+		sweet.top_radius = 0.105
+		sweet.bottom_radius = 0.105
+		sweet.height = 0.13
+		candy_mesh = sweet
+	batch(candy_mesh, candy)
+	if paper_count > 0:
+		if paper_mesh == null:
+			var confetti := BoxMesh.new()
+			confetti.size = Vector3(0.19,0.024,0.31)
+			paper_mesh = confetti
+		batch(paper_mesh, paper_count)
 	for data in batches:
 		for i in data.instance_count:
 			var heading := rng.randf_range(0,TAU)
@@ -54,7 +63,7 @@ func start(counts: Vector2i,times: Vector2, power := 1.0) -> void:
 			var life := rng.randf_range(clampf(times.x,1,2),clampf(maxf(times.x,times.y),1,2))
 			lifetime.append(life)
 			last_death = maxf(last_death,life)
-			data.set_instance_color(i,Color(COLORS[rng.randi_range(0,COLORS.size()-1)]))
+			data.set_instance_color(i, Color.WHITE if palette.is_empty() else palette[rng.randi_range(0, palette.size() - 1)])
 			data.set_instance_transform(i,Transform3D(Basis.IDENTITY,positions[-1]))
 
 func _physics_process(delta: float) -> void:

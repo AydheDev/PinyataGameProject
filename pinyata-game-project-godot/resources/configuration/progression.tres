@@ -1,109 +1,204 @@
-[gd_resource type="Resource" load_steps=11 format=3]
+[gd_resource type="Resource" format=3 uid="uid://dom7mx10dhnkw"]
 
-[ext_resource type="Script" path="res://scripts/systems/progression_settings.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/systems/perk.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlugcche0520u" path="res://scripts/systems/progression_settings.gd" id="1"]
+[ext_resource type="Script" uid="uid://xfup8sxu7slj" path="res://scripts/systems/perk.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/systems/synergy.gd" id="Pair"]
+
+[sub_resource type="Resource" id="LiveWire"]
+script = ExtResource("Pair")
+id = &"live_wire"
+title = "Live Wire"
+first = &"reach"
+second = &"rhythm"
+jumps = 2
+reach_m = 4.2
+damage = 2.0
+
+[sub_resource type="Resource" id="Shatter"]
+script = ExtResource("Pair")
+id = &"shatter"
+title = "Shatter"
+first = &"batter"
+second = &"smash_core"
+jumps = 1
+reach_m = 3.2
+damage = 3.5
+
+[sub_resource type="Resource" id="Thunderclap"]
+script = ExtResource("Pair")
+id = &"thunderclap"
+title = "Thunderclap"
+first = &"quake"
+second = &"frenzy"
+on_trigger = true
+jumps = 2
+reach_m = 4.8
+damage = 5.0
+
+[sub_resource type="Resource" id="CandyCombo"]
+script = ExtResource("Pair")
+id = &"candy_combo"
+title = "Candy Combo"
+first = &"yield"
+second = &"jackpot"
+candy_per_extra = 3
 
 [sub_resource type="Resource" id="batter"]
 script = ExtResource("2")
 id = &"batter"
-tags = PackedStringArray("damage")
 title = "Heavy Hitter"
 description = "Add 25% base damage to Smash."
 scope = "bat"
 limit = 3
-every = 0
-add = {"damage":0.25}
-multiply = {}
+tags = PackedStringArray("damage")
+add = {
+"damage": 0.25
+}
 
 [sub_resource type="Resource" id="reach"]
 script = ExtResource("2")
 id = &"reach"
-tags = PackedStringArray("area")
 title = "Long Barrel"
 description = "Add 12% base radius to Smash."
 scope = "bat"
 limit = 3
-every = 0
-add = {"radius":0.12}
-multiply = {}
+tags = PackedStringArray("area")
+add = {
+"radius": 0.12
+}
 
-[sub_resource type="Resource" id="yield"]
+[sub_resource type="Resource" id="sweet"]
 script = ExtResource("2")
 id = &"yield"
-tags = PackedStringArray("candy")
 title = "Sweet Tooth"
-description = "Add 20% base candy per animal."
-scope = "player"
+description = "Add 10% base candy per animal."
 limit = 3
-every = 0
-add = {"points":0.2}
-multiply = {}
+tags = PackedStringArray("candy")
+add = {
+"points": 0.1
+}
 
 [sub_resource type="Resource" id="rhythm"]
 script = ExtResource("2")
 id = &"rhythm"
-tags = PackedStringArray("speed")
 title = "Quick Hands"
 description = "Swing 15% faster per rank."
 scope = "bat"
 limit = 2
-every = 0
-add = {"speed":0.15}
-multiply = {}
+tags = PackedStringArray("speed")
+add = {
+"speed": 0.15
+}
 
 [sub_resource type="Resource" id="smash_core"]
 script = ExtResource("2")
 id = &"smash_core"
-tags = PackedStringArray("damage")
-weight = 0.45
 title = "Anvil"
 description = "Double Smash damage."
 scope = "smash"
-limit = 1
-every = 0
-add = {}
-multiply = {"damage":2}
+weight = 0.45
+tags = PackedStringArray("damage")
+multiply = {
+"damage": 2
+}
 
 [sub_resource type="Resource" id="jackpot"]
 script = ExtResource("2")
 id = &"jackpot"
-tags = PackedStringArray("candy")
-weight = 0.45
 title = "Jackpot"
 description = "Every fifth animal contact pays triple candy."
-scope = "player"
-limit = 1
+weight = 0.45
+tags = PackedStringArray("candy")
 every = 5
-add = {}
-multiply = {"points":3}
+multiply = {
+"points": 3
+}
 
 [sub_resource type="Resource" id="quake"]
 script = ExtResource("2")
 id = &"quake"
-tags = PackedStringArray("area", "damage")
-weight = 0.45
 title = "Earthquake"
-description = "Every third Smash hit deals triple damage over twice the radius."
+description = "Every third Smash hit deals double damage with 25% more radius."
 scope = "smash"
-limit = 1
+weight = 0.45
+tags = PackedStringArray("area", "damage")
 every = 3
-add = {}
-multiply = {"damage":3,"radius":2,"effect":1.6}
+multiply = {
+"damage": 2,
+"effect": 1.6,
+"radius": 1.25
+}
 
 [sub_resource type="Resource" id="frenzy"]
 script = ExtResource("2")
 id = &"frenzy"
-tags = PackedStringArray("damage")
+title = "Drum Roll"
+description = "Every fourth animal contact deals 2.5 times the damage."
+scope = "bat"
 weight = 0.45
+tags = PackedStringArray("damage")
+every = 4
+multiply = {
+"damage": 2.5,
+"effect": 1.8
+}
+
+[sub_resource type="Resource" id="yield"]
+script = ExtResource("2")
+id = &"yield"
+title = "Sweet Tooth"
+description = "Add 20% base candy per animal."
+limit = 3
+tags = PackedStringArray("candy")
+add = {
+"points": 0.2
+}
+
+[sub_resource type="Resource" id="old_quake"]
+script = ExtResource("2")
+id = &"quake"
+title = "Earthquake"
+description = "Every third Smash hit deals triple damage over twice the radius."
+scope = "smash"
+weight = 0.45
+tags = PackedStringArray("area", "damage")
+every = 3
+multiply = {
+"damage": 3,
+"effect": 1.6,
+"radius": 2
+}
+
+[sub_resource type="Resource" id="old_frenzy"]
+script = ExtResource("2")
+id = &"frenzy"
 title = "Drum Roll"
 description = "Every fourth animal contact deals four times the damage."
 scope = "bat"
-limit = 1
+weight = 0.45
+tags = PackedStringArray("damage")
 every = 4
-add = {}
-multiply = {"damage":4,"effect":1.8}
+multiply = {
+"damage": 4,
+"effect": 1.8
+}
+
+[sub_resource type="Resource" id="archived"]
+script = ExtResource("1")
+max_cost = 1200
+legacy_curve = true
+parents = {
+"bat": "player",
+"smash": "bat"
+}
+perks = Array[Resource]([SubResource("batter"), SubResource("reach"), SubResource("yield"), SubResource("rhythm"), SubResource("smash_core"), SubResource("jackpot"), SubResource("old_quake"), SubResource("old_frenzy")])
 
 [resource]
 script = ExtResource("1")
-parents = {"bat": "player", "smash": "bat"}
-perks = [SubResource("batter"), SubResource("reach"), SubResource("yield"), SubResource("rhythm"), SubResource("smash_core"), SubResource("jackpot"), SubResource("quake"), SubResource("frenzy")]
+synergies = Array[ExtResource("Pair")]([SubResource("LiveWire"), SubResource("Shatter"), SubResource("Thunderclap"), SubResource("CandyCombo")])
+reference_catalogue = SubResource("archived")
+parents = {
+"bat": "player",
+"smash": "bat"
+}
+perks = Array[Resource]([SubResource("batter"), SubResource("reach"), SubResource("sweet"), SubResource("rhythm"), SubResource("smash_core"), SubResource("jackpot"), SubResource("quake"), SubResource("frenzy")])

@@ -1,16 +1,21 @@
 extends RefCounted
 
 const Rules = preload("res://scripts/systems/survival_settings.gd")
+const Catalogue = preload("res://scripts/entities/asset_catalogue.gd")
 const Progression = preload("res://scripts/systems/progression.gd")
+const Links = preload("res://scripts/systems/build_links.gd")
 const Capacity = preload("res://scripts/systems/capacity.gd")
 const DEFAULTS = preload("res://resources/configuration/survival.tres")
 signal changed
 signal ended
 signal candy_stolen(event: Dictionary)
+signal credited(swing_id: int, points: int, bonus_picks: int, actual_refill: float)
+signal overdrive_ended(active_s: float)
 
 const BeltStats = preload("res://scripts/systems/belt_stats.gd")
 
 var rules: Rules
+var _assets: Catalogue
 var progression: Progression
 var elapsed_s := 0.0
 var score := 0
@@ -18,6 +23,11 @@ var overdrive_s := 0.0
 var _stats_by_belt := BeltStats.new()
 var _credited := {}
 var _credit_swing := -1
+var _animals_paid := 0
+var _swing_bonus := 0
+var combo_candy := 0
+var chain_hits := 0
+var chain_kills := 0
 var reserve := 0.0
 var overdrive := false
 var animal_escapes := 0
@@ -33,10 +43,12 @@ var _paced := true
 var _final := {}
 var _rng := RandomNumberGenerator.new()
 
-func setup(population: Node, tuning: Rules = DEFAULTS, paced := true, seed_value := 0) -> void:
+func setup(population: Node, tuning: Rules = DEFAULTS, paced := true, seed_value := 0,
+		assets: Catalogue = null) -> void:
 	assert(_population == null, "Create a fresh survival state on restart")
 	_population = population
-	rules = tuning.duplicate()
+	_assets = assets
+	rules = tuning.for_run()
 	_paced = paced
 	if seed_value == 0:
 		seed_value = population.spawn_seed
@@ -99,6 +111,7 @@ func _set_pace() -> void:
 	combat.positive_end = combat.positive_start
 
 func _exit_overdrive() -> void:
+	overdrive_ended.emit(elapsed_s)
 	overdrive = false
 	overdrive_s = 0.0
 	_sync_beat()
@@ -136,6 +149,7 @@ func strike_profile(mode: StringName, base_profile: Dictionary) -> Dictionary:
 	result.effect_scale = stats.effect
 	result.overdrive = stats.overdrive
 	result.triggers = stats.triggers
+	result.links = Links.profile(progression.config, progression.ranks, stats.triggers)
 	return result
 
 # A normal kill is already visible and removed at contact. Credit it immediately
@@ -151,6 +165,8 @@ func _credit(result: Dictionary) -> void:
 	if result.swing_id != _credit_swing:
 		_credit_swing = result.swing_id
 		_credited.clear()
+		_animals_paid = 0
+		_swing_bonus = 0
 	var multiplier: float = result.get("point_multiplier", effective_stats().points)
 	var points := 0
 	var rewards := 0
@@ -158,33 +174,61 @@ func _credit(result: Dictionary) -> void:
 		if _credited.has(kill.id):
 			continue
 		_credited[kill.id] = true
-		match kill.kind:
-			&"positive":
-				bonus_breaks += 1
-				points += rules.bonus_points
-				if _rng.randf() < rules.belt_reward_chance:
-					rewards += 1
-			&"bird", &"donkey", &"turtle":
-				_stats_by_belt.kill(kill.position, _population.main.settings.belt_length,
-					result.get("contact_s", elapsed_s))
-				var base: int = rules.get(String(kill.kind) + "_points")
-				points += roundi(base * multiplier)
+		var terms := _terms(kill, &"reward")
+		if terms.is_empty():
+			continue
+		if terms.is_parcel:
+			bonus_breaks += 1
+			points += terms.reward
+			if _rng.randf() < rules.belt_reward_chance:
+				rewards += 1
+		else:
+			_stats_by_belt.kill(kill.position, _population.main.settings.belt_length,
+				result.get("contact_s", elapsed_s))
+			points += roundi(terms.reward * multiplier)
+			if _animals_paid > 0 and _animals_paid <= Links.MAX_EXTRAS:
+				var bonus: int = result.get("links", {}).get("candy", 0)
+				points += bonus
+				_swing_bonus += bonus
+				combo_candy += bonus
+			_animals_paid += 1
 	if points == 0 and rewards == 0:
 		return
 	score += points
 	progression.earn(points, rewards)
 	var refill := points * (rules.refill_fraction if result.get("overdrive", overdrive) else 1.0)
+	var previous_reserve := reserve
 	reserve = minf(2.0 * rules.capacity, reserve + refill)
 	if not overdrive and reserve >= 2.0 * rules.capacity:
 		overdrive = true
 		overdrive_s = 0.0
 		_sync_beat()
+	credited.emit(result.swing_id, points, rewards, reserve - previous_reserve)
+
+# Use the immutable contact/exit snapshot, even if a late hit settles later.
+func _terms(row: Dictionary, field: StringName) -> Dictionary:
+	if _assets == null:
+		# Standalone historical fixtures have no level catalogue.
+		var parcel: bool = row.kind == &"positive"
+		var prefix := "bonus" if parcel else String(row.kind)
+		var key := prefix + ("_points" if field == &"reward" else "_theft")
+		return {"is_parcel": parcel, field: rules.get(key)} if key in rules else {}
+	if row.has(field) and row.has("is_parcel"):
+		return row
+	var entry := _assets.find_actor(row.kind)
+	if entry == null:
+		push_error("No Catalogue entry for '%s'." % row.kind)
+		return {}
+	return {"is_parcel": entry.is_parcel, field: entry.get(field)}
 
 func _swing(result: Dictionary) -> void:
 	if game_over or result.swing_id <= _last_swing:
 		return
 	_last_swing = result.swing_id
 	_credit(result)
+	result.combo_candy = _swing_bonus
+	chain_hits += result.get("chain_hits", 0)
+	chain_kills += result.get("chain_kills", 0)
 	if result.animal_hit:
 		progression.record_hit(&"smash", progression.hits)
 	changed.emit()
@@ -196,9 +240,10 @@ func _exits(rows: Array) -> void:
 		return
 	var events := []
 	for row in rows:
-		if row.kind not in [&"bird", &"donkey", &"turtle"]:
+		var terms := _terms(row, &"theft")
+		if terms.is_empty() or terms.is_parcel:
 			continue
-		var amount: int = rules.get(String(row.kind) + "_theft")
+		var amount: int = terms.theft
 		var score_loss := mini(amount, score)
 		var quota_loss := minf(amount, reserve)
 		score -= score_loss
@@ -243,7 +288,8 @@ func hud() -> Dictionary:
 		"choices": progression.choices.duplicate(true), "ranks": progression.ranks.duplicate(),
 		"hits": progression.hits.duplicate(), "elapsed_s": elapsed_s, "game_over": false,
 		"animal_escapes": animal_escapes, "animal_kills": _stats_by_belt.total.kills,
-		"bonus_breaks": bonus_breaks}
+		"bonus_breaks": bonus_breaks, "combo_candy": combo_candy,
+		"chain_hits": chain_hits, "chain_kills": chain_kills}
 
 func summary() -> Dictionary:
 	return _final.duplicate(true)
@@ -256,6 +302,7 @@ func _finish() -> void:
 	_final = hud()
 	_final.game_over = true
 	_final.belt_stats = belt_stats()
+	_final.links = progression.active_links()
 	_final.pending = 0
 	_final.choices = []
 	game_over = true
@@ -268,6 +315,10 @@ func _finish() -> void:
 	elapsed_s = 0.0
 	animal_escapes = 0
 	bonus_breaks = 0
+	combo_candy = 0
+	chain_hits = 0
+	chain_kills = 0
+	_animals_paid = 0
 	changed.emit()
 	ended.emit()
 
@@ -286,6 +337,8 @@ func forecast(bat: Dictionary, rows: Array, mode: StringName = &"smash", trace :
 		if hit:
 			progression.record_hit(mode, counters)
 		var values := _stats(mode, counters, at < seconds_left)
+		if not hit and motion.get("armed", false) and is_equal_approx(at, motion.next_impact_s):
+			values.links = Links.profile(progression.config, progression.ranks, values.triggers)
 		if at + values.interval_s >= seconds_left:
 			values.interval_s = base_interval
 		return values

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/bat.gd" id="1_yo2iq"]
+[ext_resource type="PackedScene" path="res://scenes/effects/BatVisual.tscn" id="2_0iqq7"]
+
+[sub_resource type="StandardMaterial3D" id="guide"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.38, 1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("guide")
+inner_radius = 0.987
+outer_radius = 1.013
+ring_segments = 6
+
+[node name="Bat" type="Node3D" unique_id=1790281990 node_paths=PackedStringArray("grip", "visual", "radius_guide", "contact_probe")]
+script = ExtResource("1_yo2iq")
+grip = NodePath("Grip")
+visual = NodePath("Grip/BatVisual")
+radius_guide = NodePath("Radius")
+contact_probe = NodePath("Grip/Contact")
+preview_scene = ExtResource("2_0iqq7")
+
+[node name="Grip" type="Node3D" parent="." unique_id=105752378]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0.24, 0.83000004, 1.7300001)
+
+[node name="BatVisual" type="Node3D" parent="Grip" unique_id=1282684135 instance=ExtResource("2_0iqq7")]
+
+[node name="Contact" type="Marker3D" parent="Grip" unique_id=423981100]
+
+[node name="Radius" type="MeshInstance3D" parent="." unique_id=1487683494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("ring")

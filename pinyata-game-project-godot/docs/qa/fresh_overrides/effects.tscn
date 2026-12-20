@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/effects.gd" id="1_v6yvc"]
+[ext_resource type="Script" path="res://scripts/audio/factory_audio.gd" id="2_n11el"]
+
+[node name="Effects" type="Node3D" unique_id=568892332 node_paths=PackedStringArray("audio")]
+script = ExtResource("1_v6yvc")
+standalone_catalogue_path = "res://resources/catalogue/default.tres"
+single_hold = 0.083
+audio = NodePath("Audio")
+
+[node name="Audio" type="Node" parent="." unique_id=1283812714]
+script = ExtResource("2_n11el")

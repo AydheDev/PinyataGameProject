@@ -1,6 +1,50 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/environment/factory.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/environment/factory.gd" id="Map"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/MovingDeck.tscn" id="Deck"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorRail.tscn" id="Rail"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/ConveyorBase.tscn" id="Base"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/FactoryScenery.tscn" id="Scenery"]
 
-[node name="CandyFactory" type="Node3D"]
-script = ExtResource("1")
+[sub_resource type="Environment" id="Sky"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.5137255, 0.7921569, 0.73333335, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.9607843, 0.9372549, 1)
+ambient_light_energy = 0.48
+
+[node name="CandyFactory" type="Node3D" node_paths=PackedStringArray("deck", "render", "factory_light", "sky_node")]
+script = ExtResource("Map")
+deck = NodePath("Conveyor")
+render = NodePath("GameplayCamera")
+factory_light = NodePath("KeyLight")
+sky_node = NodePath("WorldEnvironment")
+
+[node name="Conveyor" parent="." instance=ExtResource("Deck")]
+position = Vector3(0, -0.25, 0)
+
+[node name="Base" parent="Conveyor" instance=ExtResource("Base")]
+position = Vector3(0, -0.21, 0)
+
+[node name="NorthRail" parent="Conveyor" instance=ExtResource("Rail")]
+position = Vector3(-6.18, 0.14, 0)
+
+[node name="SouthRail" parent="Conveyor" instance=ExtResource("Rail")]
+position = Vector3(6.18, 0.14, 0)
+
+[node name="Scenery" parent="." instance=ExtResource("Scenery")]
+
+[node name="GameplayCamera" type="Camera3D" parent="."]
+transform = Transform3D(0, 0.340546875, -0.94022754, 0, 0.94022754, 0.340546875, 1, 0, 0, -84.587648, 30.739863, 0)
+projection = 1
+current = true
+size = 7.59375
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8480481, 0.44939703, -0.28081444, 0, 0.52991927, 0.8480481, 0.52991927, -0.7191856, 0.44939703, 0, 0, 0)
+light_color = Color(1, 0.94509804, 0.87058824, 1)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Sky")

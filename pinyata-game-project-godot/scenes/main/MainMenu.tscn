@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/main/Main.tscn" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="PlayStyle"]
+bg_color = Color(1, 0.8, 0.32, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+shadow_color = Color(0.04, 0.1, 0.24, 0.5)
+shadow_size = 4
+shadow_offset = Vector2(0, 5)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+gameplay_level = ExtResource("2")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.29, 0.34, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Actions" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Actions"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.81, 1)
+theme_override_colors/font_shadow_color = Color(0.85, 0.18, 0.37, 1)
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 52
+text = "PINYATA"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Center/Actions"]
+layout_mode = 2
+text = "Aim the bat. Tap on the beat."
+horizontal_alignment = 1
+
+[node name="Play" type="Button" parent="Center/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(256, 58)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.16, 0.28, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("PlayStyle")
+text = "Play"
+
+[node name="Quit" type="Button" parent="Center/Actions"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "Quit"
+flat = true
+
+[connection signal="pressed" from="Center/Actions/Play" to="." method="_play"]
+[connection signal="pressed" from="Center/Actions/Quit" to="." method="_quit"]
