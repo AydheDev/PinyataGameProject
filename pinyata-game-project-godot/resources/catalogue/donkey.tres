@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/entities/actor_definition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/entities/Actor.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/entities/DonkeyVisual.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/entities/Burro.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")

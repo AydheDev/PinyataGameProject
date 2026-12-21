@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/contact_shadow.gdshader" id="Shadow"]
+[sub_resource type="ShaderMaterial" id="Contact"]
+shader = ExtResource("Shadow")
+[sub_resource type="PlaneMesh" id="Disk"]
+material = SubResource("Contact")
+size = Vector2(2, 2)
+
+[node name="SoftShadow" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("Disk")

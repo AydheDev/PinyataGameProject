@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/candy_works/Macaw.glb" id="Model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/SoftShadow.tscn" id="Contact"]
+[ext_resource type="Script" path="res://scripts/effects/festival_animal.gd" id="Actor"]
+
+[node name="Macaw" type="Node3D" node_paths=PackedStringArray("torso")]
+rotation = Vector3(0, -1.5707963, 0)
+script = ExtResource("Actor")
+kind = &"bird"
+torso = NodePath("PaperCraft/Tissue_Macaw")
+
+[node name="PaperCraft" parent="." instance=ExtResource("Model")]
+
+[node name="Shadow" parent="." instance=ExtResource("Contact")]
+position = Vector3(0, 0.04, 0)
+scale = Vector3(0.95, 1, 0.7125)
+
+[editable path="PaperCraft"]

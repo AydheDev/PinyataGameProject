@@ -56,11 +56,20 @@ func make_room(group: Node3D,limit: int) -> void:
 func impact(_id: int,point: Vector2) -> void:
 	_flash(point, settings.impact_radius, false)
 
-func _flash(point: Vector2, radius: float, boosted: bool, late := false) -> void:
+func _flash(point: Vector2, radius: float, boosted: bool, late := false, popped := false) -> void:
 	make_room(flashes,4)
-	var flash := shapes.ring(flashes, 1.0, 0.073 if boosted else 0.043, "c794ff" if late else ("46fff2" if boosted else "ffe181"))
+	var flash := MeshInstance3D.new()
+	var sheet := PlaneMesh.new()
+	sheet.size = Vector2(2.5, 2.5)
+	var gold := ShaderMaterial.new()
+	gold.shader = preload("res://shaders/molten_ring.gdshader")
+	gold.set_shader_parameter("popped", popped)
+	flash.mesh = sheet
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flash.material_override = gold
+	flashes.add_child(flash)
 	if boosted:
-		shapes.ring(flash, 0.8, 0.029, "fff5a1")
+		shapes.ring(flash, 0.8, 0.029, "c794ff" if late else "46fff2")
 		for i in 8:
 			var angle := i * TAU / 8
 			var ray := shapes.box(flash, Vector3(cos(angle), 0, sin(angle)) * 1.15, Vector3(0.25, 0.04, 0.07), "fff5a1")
@@ -69,6 +78,8 @@ func _flash(point: Vector2, radius: float, boosted: bool, late := false) -> void
 	flash.scale = Vector3.ONE*0.12
 	var tween := flash.create_tween()
 	tween.tween_property(flash,"scale",Vector3.ONE*radius,0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var fade := func(value: float) -> void: gold.set_shader_parameter("strength", value)
+	tween.tween_method(fade, 1.0, 0.0, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tween.tween_callback(flash.queue_free)
 
 func destroyed(_id: int,_kind: StringName,point: Vector2,_excess: float) -> void:
@@ -138,7 +149,7 @@ func _present_contact(result: Dictionary) -> void:
 	var kills: Array = result.kills
 	factory.contact_shake(result.useful_damage, kills.size(), result.excess)
 	var radius: float = result.get("radius", settings.impact_radius)
-	_flash(result.center, radius, result.boosted, result.get("late", false))
+	_flash(result.center, radius, result.boosted, result.get("late", false), not kills.is_empty())
 	for row in result.get("hits", []):
 		if row.has("arc_from"):
 			_link_flash(row.arc_from, row.position)

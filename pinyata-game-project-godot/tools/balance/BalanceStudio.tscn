@@ -1,0 +1,525 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/balance/editor.gd" id="1"]
+[ext_resource type="Script" path="res://tools/balance/cards.gd" id="2"]
+[ext_resource type="Script" path="res://tools/balance/build.gd" id="3"]
+[ext_resource type="Script" path="res://tools/balance/settings.gd" id="4"]
+[ext_resource type="PackedScene" path="res://tools/balance/history/RunBrowser.tscn" id="5"]
+[ext_resource type="Script" path="res://tools/balance/presets.gd" id="6"]
+[ext_resource type="Script" path="res://tools/balance/chart.gd" id="7"]
+[ext_resource type="Script" path="res://tools/balance/mark.gd" id="8"]
+
+[node name="BalanceStudio" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+script = ExtResource("1")
+
+[node name="Workspace" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Header" type="HBoxContainer" parent="Workspace"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Brand" type="Control" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(36, 36)
+script = ExtResource("8")
+
+[node name="Title" type="Label" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Balance Studio"
+theme_override_font_sizes/font_size = 23
+
+[node name="Level" type="Label" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Main.tscn"
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+theme_override_colors/font_color = Color(0.64,0.72,0.84,1)
+
+[node name="Reload" type="Button" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reload"
+
+[node name="Discard" type="Button" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Discard"
+
+[node name="Review" type="Button" parent="Workspace/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Review changes"
+
+[node name="Pages" type="TabContainer" parent="Workspace"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+use_hidden_tabs_for_min_size = false
+
+[node name="Cards" type="HSplitContainer" parent="Workspace/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2")
+split_offset = 30
+
+[node name="Deck" type="VBoxContainer" parent="Workspace/Pages/Cards"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(455, 0)
+
+[node name="SearchRow" type="HBoxContainer" parent="Workspace/Pages/Cards/Deck"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Search" type="LineEdit" parent="Workspace/Pages/Cards/Deck/SearchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Find a card, tag or modifier    Ctrl+F"
+size_flags_horizontal = 3
+clear_button_enabled = true
+
+[node name="Columns" type="OptionButton" parent="Workspace/Pages/Cards/Deck/SearchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="CardList" type="Tree" parent="Workspace/Pages/Cards/Deck"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 186)
+
+[node name="ChanceNote" type="Label" parent="Workspace/Pages/Cards/Deck"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Calculated odds"
+autowrap_mode = 2
+
+[node name="Slots" type="Control" parent="Workspace/Pages/Cards/Deck"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("7")
+custom_minimum_size = Vector2(0, 79)
+
+[node name="Inspector" type="VBoxContainer" parent="Workspace/Pages/Cards"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(372, 0)
+
+[node name="Heading" type="HBoxContainer" parent="Workspace/Pages/Cards/Inspector"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Selected" type="Label" parent="Workspace/Pages/Cards/Inspector/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Perk"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text_overrun_behavior = 3
+
+[node name="Pick" type="Button" parent="Workspace/Pages/Cards/Inspector/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Add to build"
+
+[node name="InspectorTabs" type="TabContainer" parent="Workspace/Pages/Cards/Inspector"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+use_hidden_tabs_for_min_size = false
+
+[node name="Edit" type="ScrollContainer" parent="Workspace/Pages/Cards/Inspector/InspectorTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="CardFields" type="VBoxContainer" parent="Workspace/Pages/Cards/Inspector/InspectorTabs/Edit"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Ranks" type="VBoxContainer" parent="Workspace/Pages/Cards/Inspector/InspectorTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="RankNote" type="Label" parent="Workspace/Pages/Cards/Inspector/InspectorTabs/Ranks"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+
+[node name="RankChart" type="Control" parent="Workspace/Pages/Cards/Inspector/InspectorTabs/Ranks"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("7")
+custom_minimum_size = Vector2(0, 100)
+
+[node name="RankTable" type="Tree" parent="Workspace/Pages/Cards/Inspector/InspectorTabs/Ranks"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TriggerNote" type="Label" parent="Workspace/Pages/Cards/Inspector/InspectorTabs/Ranks"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+
+[node name="Build" type="VBoxContainer" parent="Workspace/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+
+[node name="BuildOptions" type="HBoxContainer" parent="Workspace/Pages/Build"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="BuildTitle" type="Label" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hypothetical build"
+theme_override_font_sizes/font_size = 18
+size_flags_horizontal = 3
+
+[node name="HitsCaption" type="Label" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Completed hits"
+
+[node name="Hits" type="SpinBox" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 2147483647.0
+custom_minimum_size = Vector2(114, 0)
+
+[node name="Drive" type="CheckButton" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Overdrive"
+
+[node name="OfferSize" type="OptionButton" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="ResetBuild" type="Button" parent="Workspace/Pages/Build/BuildOptions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clear build"
+
+[node name="BuildSplit" type="HSplitContainer" parent="Workspace/Pages/Build"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Owned" type="VBoxContainer" parent="Workspace/Pages/Build/BuildSplit"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(245, 0)
+
+[node name="BuildLabel" type="Label" parent="Workspace/Pages/Build/BuildSplit/Owned"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Owned ranks"
+theme_override_font_sizes/font_size = 16
+
+[node name="RankScroll" type="ScrollContainer" parent="Workspace/Pages/Build/BuildSplit/Owned"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="RankControls" type="VBoxContainer" parent="Workspace/Pages/Build/BuildSplit/Owned/RankScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Simulation" type="VBoxContainer" parent="Workspace/Pages/Build/BuildSplit"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(425, 0)
+
+[node name="Output" type="Label" parent="Workspace/Pages/Build/BuildSplit/Simulation"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="Links" type="Label" parent="Workspace/Pages/Build/BuildSplit/Simulation"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+
+[node name="BuildOdds" type="Tree" parent="Workspace/Pages/Build/BuildSplit/Simulation"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 114)
+
+[node name="NextNote" type="Label" parent="Workspace/Pages/Build/BuildSplit/Simulation"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+
+[node name="ActorPreview" type="Tree" parent="Workspace/Pages/Build/BuildSplit/Simulation"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+
+[node name="Settings" type="HSplitContainer" parent="Workspace/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4")
+
+[node name="Sections" type="VBoxContainer" parent="Workspace/Pages/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(215, 0)
+
+[node name="FindSetting" type="LineEdit" parent="Workspace/Pages/Settings/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search settings    Ctrl+F"
+clear_button_enabled = true
+
+[node name="Groups" type="ItemList" parent="Workspace/Pages/Settings/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Page" type="VBoxContainer" parent="Workspace/Pages/Settings"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SectionName" type="Label" parent="Workspace/Pages/Settings/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 20
+
+[node name="SectionHelp" type="Label" parent="Workspace/Pages/Settings/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+
+[node name="SettingsScroll" type="ScrollContainer" parent="Workspace/Pages/Settings/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Contents" type="VBoxContainer" parent="Workspace/Pages/Settings/Page/SettingsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SettingsChart" type="Control" parent="Workspace/Pages/Settings/Page/SettingsScroll/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 130)
+script = ExtResource("7")
+
+[node name="SettingFields" type="VBoxContainer" parent="Workspace/Pages/Settings/Page/SettingsScroll/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="XpTable" type="Tree" parent="Workspace/Pages/Settings/Page/SettingsScroll/Contents"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 225)
+
+[node name="HistoryPane" type="ScrollContainer" parent="Workspace/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+
+[node name="History" parent="Workspace/Pages/HistoryPane" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+
+[node name="Presets" type="VBoxContainer" parent="Workspace/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("6")
+
+[node name="SaveTitle" type="Label" parent="Workspace/Pages/Presets"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save draft as a preset"
+theme_override_font_sizes/font_size = 19
+
+[node name="SaveRow" type="HBoxContainer" parent="Workspace/Pages/Presets"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="PresetName" type="LineEdit" parent="Workspace/Pages/Presets/SaveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "New preset name"
+size_flags_horizontal = 3
+
+[node name="SavePreset" type="Button" parent="Workspace/Pages/Presets/SaveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save preset"
+
+[node name="Library" type="HSplitContainer" parent="Workspace/Pages/Presets"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PresetsColumn" type="VBoxContainer" parent="Workspace/Pages/Presets/Library"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+size_flags_horizontal = 3
+
+[node name="PresetsTitle" type="Label" parent="Workspace/Pages/Presets/Library/PresetsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Saved presets"
+theme_override_font_sizes/font_size = 16
+
+[node name="PresetsList" type="ItemList" parent="Workspace/Pages/Presets/Library/PresetsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PresetsLoad" type="Button" parent="Workspace/Pages/Presets/Library/PresetsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Load into draft"
+
+[node name="BackupsColumn" type="VBoxContainer" parent="Workspace/Pages/Presets/Library"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(250, 0)
+size_flags_horizontal = 3
+
+[node name="BackupsTitle" type="Label" parent="Workspace/Pages/Presets/Library/BackupsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Automatic backups"
+theme_override_font_sizes/font_size = 16
+
+[node name="BackupsList" type="ItemList" parent="Workspace/Pages/Presets/Library/BackupsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackupsLoad" type="Button" parent="Workspace/Pages/Presets/Library/BackupsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Prepare restore"
+
+[node name="PresetInfo" type="Label" parent="Workspace/Pages/Presets"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Loading replaces the draft. Restoring prepares the values changed by that transaction. Review and apply to write them to disk."
+autowrap_mode = 2
+
+[node name="StorageRow" type="HBoxContainer" parent="Workspace/Pages/Presets"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Storage" type="Label" parent="Workspace/Pages/Presets/StorageRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+size_flags_horizontal = 3
+
+[node name="Recover" type="Button" parent="Workspace/Pages/Presets/StorageRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Recover interrupted apply"
+
+[node name="Footer" type="HBoxContainer" parent="Workspace"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Status" type="Label" parent="Workspace/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reading level…"
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+accessibility_live = 1
+
+[node name="Details" type="Button" parent="Workspace/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Details"
+
+[node name="Confirmation" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+exclusive = true
+
+[node name="ApplyDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+exclusive = true
+title = "Review pending changes"
+ok_button_text = "Apply to project"
+
+[node name="ReviewForm" type="VBoxContainer" parent="ApplyDialog"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="Warning" type="Label" parent="ApplyDialog/ReviewForm"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save Inspector edits first. Apply updates shared resources and creates a backup.\nRestart Play to use the saved values."
+
+[node name="Changes" type="Tree" parent="ApplyDialog/ReviewForm"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(600, 280)
+
+[node name="Message" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+exclusive = true

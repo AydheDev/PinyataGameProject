@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/candy_works/Elbow.glb" id="Model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/SoftShadow.tscn" id="Contact"]
+[ext_resource type="Shader" path="res://shaders/sugar_glass.gdshader" id="Glass"]
+[ext_resource type="Shader" path="res://shaders/contact_shadow.gdshader" id="Shade"]
+
+[sub_resource type="ShaderMaterial" id="FloorShade"]
+shader = ExtResource("Shade")
+shader_parameter/opacity = 0.22
+
+[sub_resource type="ShaderMaterial" id="Finish"]
+resource_local_to_scene = true
+shader = ExtResource("Glass")
+
+[node name="Elbow" instance=ExtResource("Model")]
+
+[node name="Form Float glass_002" parent="." index="0"]
+cast_shadow = 0
+material_override = SubResource("Finish")
+
+[node name="Footprint" parent="." instance=ExtResource("Contact")]
+material_override = SubResource("FloorShade")
+position = Vector3(-0.25, -0.877, 0)
+scale = Vector3(0.97, 1, 0.69)
+
