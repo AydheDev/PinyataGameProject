@@ -155,7 +155,7 @@ func check_footer(game: Node, m: Dictionary, screen: Rect2) -> void:
 	var controls: Rect2 = ui.controls.get_global_rect()
 	check(screen.encloses(hud) and screen.encloses(controls) and not controls.intersects(hud), "footer within screen")
 	check(not m.rails.intersects(hud) and not m.rails.intersects(controls), "clear rails")
-	check(ui.covers(hud.get_center()) and ui.covers(controls.get_center()), "footer input isolation")
+	check(not ui.covers(hud.get_center()) and ui.covers(controls.get_center()), "only footer buttons intercept aim")
 	check(ui.tools_button.size.y >= 44 and ui.pause_button.size.y >= 44, "touch target")
 	check_labels(ui)
 	var late_run: Dictionary = game.survival.hud()
@@ -166,7 +166,9 @@ func check_footer(game: Node, m: Dictionary, screen: Rect2) -> void:
 	ui.flow.show_state(game.survival.hud(), game.bat.snapshot())
 
 func check_labels(ui: CanvasLayer) -> void:
-	for label in [ui.flow.flow, ui.flow.stats, ui.flow.timing, ui.result]:
+	var machine = ui.flow.machine
+	for label in [machine.score, machine.mode, machine.production_percent, machine.experience,
+			machine.level, machine.elapsed, ui.flow.timing, ui.result]:
 		var font: Font = label.get_theme_font("font")
 		for line in label.text.split("\n"):
 			var width := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x

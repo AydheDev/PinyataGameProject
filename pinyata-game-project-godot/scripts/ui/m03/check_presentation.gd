@@ -82,7 +82,7 @@ func run() -> void:
 	picker.show_offer([])
 	hud.show_state({"fraction": 1.5, "overdrive": true, "drain_per_s": 42.0, "score":18,
 		"level":2, "xp":65, "level_floor":65, "next_level_xp":154})
-	check(hud.stats.text.contains("Score 18") and hud.stats.text.contains("Earned XP 65"), "separate HUD totals")
+	check(hud.machine.score.text == "18" and hud.machine.experience.text == "XP 0 / 89", "separate HUD totals")
 	var audio: Node = effects.audio
 	check(audio.bank.size() == 14 and audio.voices.size() == 8, "bounded sound bank and voices")
 	var peak := 0

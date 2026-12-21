@@ -12,3 +12,4 @@ swing_interval = 0.61
 tracking_response = 0.1
 donkey_hp = 3.25
 turtle_hp = 8.0
+impact_radius = 0.75

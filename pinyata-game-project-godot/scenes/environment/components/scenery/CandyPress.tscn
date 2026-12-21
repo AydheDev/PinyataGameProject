@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/candy_works/CandyPress.glb" id="Model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/SoftShadow.tscn" id="Contact"]
+
+[node name="CandyPress" instance=ExtResource("Model")]
+
+[node name="Footprint" parent="." instance=ExtResource("Contact")]
+position = Vector3(0.08, 0.036, 0.11)
+scale = Vector3(2.3, 1, 1.64)
+

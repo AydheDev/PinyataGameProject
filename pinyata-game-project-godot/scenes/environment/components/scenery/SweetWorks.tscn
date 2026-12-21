@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/Globe.tscn" id="Globe"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/PeppermintBin.tscn" id="PeppermintBin"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/CandyPipe.tscn" id="CandyPipe"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/Elbow.tscn" id="Elbow"]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/CandyPress.tscn" id="CandyPress"]
+
+[node name="SweetWorks" type="Node3D"]
+
+[node name="FrontGlobe" parent="." instance=ExtResource("Globe")]
+position = Vector3(-9.9, -1.2, -10)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="RearGlobe" parent="." instance=ExtResource("Globe")]
+position = Vector3(9.72, -1.2, -7.35)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FrontHopper" parent="." instance=ExtResource("PeppermintBin")]
+position = Vector3(-9.46, -1.2, 9.98)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="RearHopper" parent="." instance=ExtResource("PeppermintBin")]
+position = Vector3(10.38, -1.2, 10)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FarPress" parent="." instance=ExtResource("CandyPress")]
+position = Vector3(10.24, -1.18, 7.56)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="NearPress" parent="." instance=ExtResource("CandyPress")]
+position = Vector3(-9.6, -1.2, 7.48)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FrontPipe0" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(-9.06, -0.164, -6.04)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FrontPipe1" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(-9.06, -0.164, -1.25)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FrontPipe2" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(-9.06, -0.164, 3.54)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RearPipe0" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(8.66, -0.294, -8.922)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RearPipe1" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(8.66, -0.294, -4.122)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RearPipe2" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(8.66, -0.294, 0.678)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RearPipe3" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(8.66, -0.294, 5.478)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="LeftElbow" parent="." instance=ExtResource("Elbow")]
+position = Vector3(8.66, -0.294, -12.2)
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RightElbow" parent="." instance=ExtResource("Elbow")]
+position = Vector3(8.66, -0.294, 11.34)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="FrontElbow" parent="." instance=ExtResource("Elbow")]
+position = Vector3(-9.06, -0.164, 6.78)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="LeftPress" parent="." instance=ExtResource("CandyPress")]
+position = Vector3(10.68, -1.2, -10.14)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="RearPipe4" parent="." instance=ExtResource("CandyPipe")]
+position = Vector3(8.66, -0.294, 9.16)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(0.534, 1, 1)

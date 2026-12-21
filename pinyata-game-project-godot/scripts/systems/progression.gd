@@ -2,6 +2,7 @@
 
 const Config = preload("res://scripts/systems/progression_settings.gd")
 const Links = preload("res://scripts/systems/build_links.gd")
+const OFFER_SIZE := 3
 # Leave room for the next threshold and level even at the integer limit.
 const MAX_XP := 9223372036854775807 - Config.COST_LIMIT
 var config: Config
@@ -36,9 +37,11 @@ func earn(points: int, extra_choices := 0) -> void:
 		pending += mini(awards, MAX_XP - pending)
 	_offer()
 
-func _eligible(perk: Resource) -> bool:
-	if perk.scope not in ["player", "bat", "smash"] or ranks.get(perk.id, 0) >= perk.limit:
-		return false
+func eligibility_reason(perk: Resource) -> String:
+	if perk.scope not in ["player", "bat", "smash"]:
+		return "Unsupported scope"
+	if ranks.get(perk.id, 0) >= perk.limit:
+		return "Rank limit reached"
 	for tag in perk.tags:
 		if not config.tag_limits.has(tag):
 			continue
@@ -47,8 +50,11 @@ func _eligible(perk: Resource) -> bool:
 			if other.tags.has(tag):
 				used += int(ranks.get(other.id, 0))
 		if used >= config.tag_limits[tag]:
-			return false
-	return true
+			return "%s limit reached" % tag.capitalize()
+	return ""
+
+func _eligible(perk: Resource) -> bool:
+	return eligibility_reason(perk).is_empty()
 
 func draw_weight(perk: Resource) -> float:
 	if not _eligible(perk):
@@ -65,21 +71,31 @@ func draw_weight(perk: Resource) -> float:
 		return 0.0
 	return maxf(0, config.tag_weights.get(tag, 1.0)) * perk.weight / baseline * pow(config.repeat_factor, ranks.get(perk.id, 0))
 
-func _offer() -> void:
-	if pending <= 0 or not choices.is_empty():
-		return
+func draw_pool() -> Dictionary:
 	var pool: Array[Resource] = []
 	var weights := PackedFloat32Array()
 	for perk in config.perks:
 		var weight := draw_weight(perk)
 		if weight > 0:
-			pool.append(perk)
 			weights.append(weight)
+			# rand_weighted consumes float32. Deep recurrence can round to zero.
+			if weights[-1] == 0:
+				weights.resize(weights.size() - 1)
+			else:
+				pool.append(perk)
+	return {"perks": pool, "weights": weights}
+
+func _offer() -> void:
+	if pending <= 0 or not choices.is_empty():
+		return
+	var draw := draw_pool()
+	var pool: Array[Resource] = draw.perks
+	var weights: PackedFloat32Array = draw.weights
 	# Offer the remaining legal cards, then let XP continue without a modal.
 	if pool.is_empty():
 		pending = 0
 		return
-	for i in mini(3, pool.size()):
+	for i in mini(OFFER_SIZE, pool.size()):
 		var index := _rng.rand_weighted(weights)
 		weights.remove_at(index)
 		var perk: Resource = pool.pop_at(index)

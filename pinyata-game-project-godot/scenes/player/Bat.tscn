@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/bat.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/effects/BatVisual.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/effects/HoneyBat.tscn" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="guide"]
 shading_mode = 0

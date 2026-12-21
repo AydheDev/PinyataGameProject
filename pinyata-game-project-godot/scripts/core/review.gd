@@ -1,8 +1,8 @@
 ﻿extends CanvasLayer
 
-const FOOTER := 68.0
-const STACKED_FOOTER := 164.0
-const STACK_BELOW := 560.0
+const FOOTER := 80.0
+const NARROW_BELOW := 570.0
+const REVIEW_BUTTONS = preload("res://assets/ui/candy_machine/review_buttons.tres")
 const KEYS := {
 	&"review_pause": [KEY_SPACE], &"review_restart": [KEY_R],
 	&"review_debug": [KEY_F1], &"review_radius": [KEY_H],
@@ -55,6 +55,7 @@ func _ready() -> void:
 		return
 	bound = true
 	add_child(flow)
+	controls.theme = REVIEW_BUTTONS
 	add_child(controls)
 	controls.add_child(tools_button)
 	tools_button.text = "Review"
@@ -70,6 +71,7 @@ func _ready() -> void:
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	result.add_theme_color_override("font_color", flow.MINT)
+	result.add_theme_font_size_override("font_size", 13)
 	result.text = "Tap on gold"
 
 	add_child(scroll)
@@ -80,6 +82,7 @@ func _ready() -> void:
 	scroll.add_child(panel)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
+	column.theme = REVIEW_BUTTONS
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(column)
 	column.add_child(drawer)
@@ -101,6 +104,7 @@ func _ready() -> void:
 
 	add_child(terminal)
 	var end_rows := VBoxContainer.new()
+	end_rows.theme = REVIEW_BUTTONS
 	terminal.add_child(end_rows)
 	end_rows.add_child(summary)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -125,21 +129,20 @@ func _layout() -> void:
 	if summary.get_theme_font_size("font_size") != summary_size:
 		summary.add_theme_font_size_override("font_size", summary_size)
 	picker.title.add_theme_font_size_override("font_size", 16 if screen.x < 530 else 24)
-	var stacked := screen.x < STACK_BELOW
-	var footer := STACKED_FOOTER if stacked else FOOTER
-	var strip_width := minf(screen.x - 12, 1180)
-	var start := (screen.x - strip_width) * 0.5
-	controls.vertical = stacked
-	tools_button.custom_minimum_size.x = 88 if stacked or screen.x >= 800 else 76
+	var narrow := screen.x < NARROW_BELOW
+	var footer := 56.0 if narrow else maxf(FOOTER, screen.y * 0.12)
+	var inset := clampf(screen.x * 0.024, 6, 42)
+	var feedback_width := 120.0 if narrow else 154.0
 	controls.reset_size()
-	controls.position = Vector2(start + strip_width - controls.size.x, screen.y - (footer + controls.size.y) * 0.5)
-	flow.fit(Rect2(start, screen.y - footer + 5, strip_width - controls.size.x - 8, footer - 10), stacked, result)
-	var available := Vector2(screen.x - 12, (screen.y - footer) * (0.45 if stacked else 1.0) - 12)
+	controls.position = Vector2(screen.x - inset - controls.size.x, screen.y - (footer + controls.size.y) * 0.5)
+	flow.fit(screen, footer, narrow, Rect2(inset, screen.y - (footer + 48) * 0.5, feedback_width, 48))
+	var drawer_top: float = flow.machine.header_bottom() + 6
+	var available := Vector2(screen.x - 12, maxf(44, screen.y - drawer_top - footer - 6))
 	var needed := panel.get_combined_minimum_size()
 	if needed.y > available.y:
 		needed.x += scroll.get_v_scroll_bar().get_combined_minimum_size().x
 	scroll.size = needed.min(available)
-	scroll.position = Vector2(screen.x - scroll.size.x - 6, 6)
+	scroll.position = Vector2(screen.x - scroll.size.x - 6, drawer_top)
 	terminal.reset_size()
 	terminal.position = (screen - terminal.size) * 0.5
 
@@ -153,9 +156,7 @@ func sync_offer() -> void:
 		picker.title.text = "%s  /  %d picks left" % [source, state.pending]
 	terminal.visible = state.game_over
 	if state.game_over:
-		flow.show_elapsed(state.elapsed_s)
-		flow.panel.hide()
-		flow.theft_layer.hide()
+		flow.show_final(state.elapsed_s)
 		summary.text = "Out of candy    /    %.1f s\nScore %d    XP %d    Lv %d\n%s" % [
 			state.elapsed_s, state.score, state.xp, state.level, _belt_report(state.belt_stats)]
 		if state.chain_hits > 0 or state.combo_candy > 0:
@@ -224,7 +225,7 @@ func covers(pixel: Vector2) -> bool:
 	if picker.visible or terminal.visible:
 		return true
 	var overlay: Control = scroll if drawer.visible else scroll.get_v_scroll_bar()
-	for control in [overlay, controls, flow.panel]:
+	for control in [overlay, controls]:
 		if control.is_visible_in_tree() and control.get_global_rect().has_point(pixel):
 			return true
 	return false

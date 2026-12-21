@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/ConveyorSupport.tscn" id="Support"]
 [ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/FactoryFloor.tscn" id="Floor"]
 [ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/MixerVat.tscn" id="Vat"]
+[ext_resource type="PackedScene" path="res://assets/candy_works/RollerBank.glb" id="Rollers"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/scenery/SweetWorks.tscn" id="Machinery"]
 
 [sub_resource type="Environment" id="Sky"]
 resource_local_to_scene = true
@@ -27,7 +29,7 @@ background_mode = 1
 background_color = Color(0.5137255, 0.7921569, 0.73333335, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 0.9607843, 0.9372549, 1)
-ambient_light_energy = 0.48
+ambient_light_energy = 0.37
 
 [node name="Main" type="Node3D" node_paths=PackedStringArray("world", "review")]
 script = ExtResource("Main")
@@ -111,6 +113,11 @@ phase_offset_radians = 3.141592653589793
 transform = Transform3D(0.8480481, 0.44939703, -0.28081444, 0, 0.52991927, 0.8480481, 0.52991927, -0.7191856, 0.44939703, 0, 0, 0)
 light_color = Color(1, 0.94509804, 0.87058824, 1)
 shadow_enabled = true
+shadow_opacity = 0.51
+shadow_blur = 2.0
+directional_shadow_max_distance = 105.0
+light_energy = 0.34
+light_specular = 0.61
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World/CandyFactory"]
 environment = SubResource("Sky")
@@ -124,6 +131,21 @@ environment = SubResource("Sky")
 [node name="Effects" parent="World/Simulation" instance=ExtResource("Effects")]
 
 [node name="Decorations" type="Node3D" parent="."]
+
+[node name="SweetWorks" parent="Decorations" instance=ExtResource("Machinery")]
+
+[node name="FrontRollers" parent="World/CandyFactory/Conveyor" instance=ExtResource("Rollers")]
+position = Vector3(-5.88, 0.29, 0)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="BackRollers" parent="World/CandyFactory/Conveyor" instance=ExtResource("Rollers")]
+position = Vector3(5.88, 0.29, 0)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="BounceLight" type="DirectionalLight3D" parent="World/CandyFactory"]
+rotation_degrees = Vector3(-51, 134, 0)
+light_color = Color(0.82, 0.91, 1, 1)
+light_energy = 0.077
 
 [node name="Review" type="CanvasLayer" parent="."]
 process_mode = 3

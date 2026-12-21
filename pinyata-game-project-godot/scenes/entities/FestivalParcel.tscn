@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/candy_works/Bonbon.glb" id="Model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/SoftShadow.tscn" id="Contact"]
+[ext_resource type="Script" path="res://scripts/entities/obstacle_visual.gd" id="Parcel"]
+[ext_resource type="Shader" path="res://shaders/prop.gdshader" id="Wear"]
+[sub_resource type="ShaderMaterial" id="Cover"]
+resource_local_to_scene = true
+shader = ExtResource("Wear")
+
+[node name="ParcelVisual" type="Node3D" node_paths=PackedStringArray("lid", "cover")]
+script = ExtResource("Parcel")
+lid = NodePath("Gift/Form sea")
+cover = NodePath("Gift/Form sea")
+
+[node name="Gift" parent="." instance=ExtResource("Model")]
+
+[node name="Form sea" parent="Gift" index="1"]
+material_override = SubResource("Cover")
+
+[node name="Shadow" parent="." instance=ExtResource("Contact")]
+position = Vector3(0, 0.04, 0)
+
+[editable path="Gift"]

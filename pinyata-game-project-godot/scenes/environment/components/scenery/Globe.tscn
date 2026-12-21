@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/candy_works/Globe.glb" id="Model"]
+[ext_resource type="PackedScene" path="res://scenes/effects/SoftShadow.tscn" id="Contact"]
+[ext_resource type="Shader" path="res://shaders/sugar_glass.gdshader" id="Glass"]
+
+[sub_resource type="ShaderMaterial" id="Finish"]
+resource_local_to_scene = true
+shader = ExtResource("Glass")
+
+[node name="Globe" instance=ExtResource("Model")]
+
+[node name="Form Float glass" parent="." index="10"]
+cast_shadow = 0
+material_override = SubResource("Finish")
+
+[node name="Footprint" parent="." instance=ExtResource("Contact")]
+position = Vector3(0.08, 0.025, -0.06)
+scale = Vector3(1.86, 1, 1.76)
+
